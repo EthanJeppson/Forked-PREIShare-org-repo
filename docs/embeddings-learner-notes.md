@@ -66,7 +66,7 @@ PREIshare note: per the requirements brief, embeddings belong with the separate 
 
 ## What I can explain to a teammate in 60 seconds
 
-> Embedding is a method used to assign a list of numbers to text. These numbers represent intention. This array is saved in databases, which are used with search engines to find terms whose meaning is close to the users search. For example, if a user searches for lakefront cabin, shoreline cottage is a close match that might pop up. City loft, on the other hand, would not be closely related.
+> An embedding is a list of numbers assigned to text. These numbers represent intention. This array is saved in databases, which are used with search engines to find listings whose meaning is close to the users search. For example, if a user searches for lakefront cabin, shoreline cottage is a close match that might pop up. City loft, on the other hand, would not be closely related.
 
 ## Open questions before similarity ranking (Step 3)
 
