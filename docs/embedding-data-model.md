@@ -14,7 +14,7 @@ This is the software-ready design for the **sample listings** that semantic sear
 
 Each **sample listing** is one made-up investment property that the semantic search demo can show. It has ordinary fields people read (title, description, city, asking price) plus one **embedding**: a fixed-length list of numbers that stands for the meaning of the listing's text. Search will embed the buyer's query with the same model and compare it to these stored embeddings (similarity ranking), not look for exact keywords.
 
-**This is a new, separate table**, named `sample_listings` in this doc (the migration step may confirm the final name). Per the requirements brief:
+**This is a new, separate table**, named `public.sample_listings`. Per the requirements brief:
 
 - It is **not** sponsors' `public.property_listings`. That table, its migration, and its Row Level Security (RLS) policies stay unchanged and get no embedding column.
 - Rows are public, made-up demo data: no real addresses, no real people, and no owner. There is no link to `auth.users`.
@@ -61,21 +61,23 @@ Rules:
 
 | Field | Type (logical) | Required | Notes |
 | --- | --- | --- | --- |
-| `embedding` | `vector(DIMENSION_TODO)` | yes after backfill (see below) | One fixed-length list of numbers per listing. The same length for every row and for every query. |
-| `embedding_model` | text | set whenever `embedding` is set | The name of the embedding model that produced this row's vector. It makes mixed models visible (assessment question 6). |
+| `embedding` | `vector(384)` | yes after backfill (see below) | One fixed-length list of numbers per listing. The same length for every row and for every query. |
+| `embedding_model` | text | set whenever `embedding` is set | The name of the embedding model that produced this row's vector: `gte-small`. It makes mixed models visible (assessment question 6). |
 
 **One embedding per listing.** There is no history of old vectors and no second embedding column.
 
-### Dimension placeholder
+### Embedding model and dimension (decided)
 
-- The vector length is written as **`DIMENSION_TODO`** everywhere until a later step picks the embedding model. This doc deliberately gives no example number, so that only one size name appears.
-- **Query vectors and stored vectors must come from the same model and have the same length** (`DIMENSION_TODO`). A different length makes inserts or comparisons fail. A different model with the same length fails *silently*, returning nonsense rankings. That's why `embedding_model` exists.
-- When the model is chosen, replace `DIMENSION_TODO` in one pass in this doc, the migration, and the TypeScript types, and record the model name used for `embedding_model`.
+- **Model:** `gte-small`, run by Supabase's built-in AI inside a **Supabase Edge Function** (server code that Supabase hosts). It's free within the Supabase plan's Edge Function limits and needs no outside provider or API key. **Dimension: 384**, the length `gte-small` always returns. This replaces the earlier `DIMENSION_TODO` placeholder, and 384 is the only vector size this doc names.
+- **Settings:** always request the embedding with mean pooling **and** normalization turned on, for both listings and queries. Changing these settings changes the numbers, which counts as changing the model.
+- **Input length:** `gte-small` only reads roughly the first 512 tokens (a few hundred words) of its input, and anything longer is cut off. Sample descriptions must stay short, a few sentences, so the whole recipe text is actually read.
+- **Query vectors and stored vectors must come from the same model and have the same length** (384). A different length makes inserts or comparisons fail. A different model with the same length fails *silently*, returning nonsense rankings. That's why `embedding_model` exists.
+- If the model ever changes, update the size in one pass in this doc, `docs/pgvector-setup-plan.md`, the migration, and the TypeScript types, then re-embed every listing.
 
 ### Nullability and backfill lifecycle
 
 1. **Insert:** a sample listing row is created with `title`, `description` (plus optional `city`, `asking_price`). `embedding` and `embedding_model` are **both empty (null)** at this point. This is the only time empty is allowed.
-2. **Generate (outside the database):** server code builds the canonical input string and sends it to the embedding model, which returns `DIMENSION_TODO` numbers.
+2. **Generate (outside the database):** the canonical input string is sent to the Supabase Edge Function, which runs `gte-small` and returns 384 numbers.
 3. **Store:** the vector is written to `embedding` and the model name to `embedding_model`, **together**. One is never set without the other.
 4. **Searchable:** only rows where `embedding` is set **and** `embedding_model` equals the currently configured model are eligible for search. Rows with an empty embedding are left out; they never crash the search or rank first (assessment question 9).
 
@@ -90,9 +92,9 @@ After the seed/backfill step finishes, **every sample listing must have a non-em
 | Human-readable listing | `title`, `description`, `city`, `asking_price` |
 | Meaning for search | `embedding` only |
 | Which model made the meaning | `embedding_model` |
-| Generation (text → numbers) | Server-side app code, outside the database (later TypeScript step) |
+| Generation (text → numbers) | A Supabase Edge Function running `gte-small`. It's outside the database, but hosted by Supabase (built in a later step). Our app calls it from server code. |
 | Storage | This table, inside Supabase PostgreSQL with pgvector |
-| Similarity measure | Chosen at search time. Planned: **cosine**, to be confirmed in the pgvector plan. Whatever is chosen, the search must state whether its score is a **distance** (smaller is better) or a **similarity** (larger is better) and sort accordingly. |
+| Similarity measure | **Cosine** (decided in `docs/pgvector-setup-plan.md`). Search sorts by cosine **distance**, smallest first (smaller is better), and shows **similarity** = 1 − distance (larger is better) next to each result. |
 
 The description must never be replaced by the vector. The page needs the text to show people; ranking needs the vector. The numbers can't be turned back into the sentence.
 
@@ -107,7 +109,7 @@ The description must never be replaced by the vector. The page needs the text to
 
 - One new `sample_listings` table with `id`, the core listing fields, `embedding`, and `embedding_model`
 - One embedding per listing, built from the canonical title + description recipe
-- A single `DIMENSION_TODO` placeholder and the null/backfill rules above
+- A single vector size (384, from `gte-small`) and the null/backfill rules above
 - A sample set that follows the brief's rules (listings A–D, at least 8 total, all made up)
 
 **Out of scope (do not model)**
@@ -126,7 +128,7 @@ The description must never be replaced by the vector. The page needs the text to
 - [ ] Every field has a purpose tied to the requirements (display, identity, meaning, or model tracking)
 - [ ] Primary key `id` is defined
 - [ ] The embedding input recipe is explicit: `{title}`, blank line, `{description}`
-- [ ] `DIMENSION_TODO` is the only vector size named in this doc
+- [ ] 384 is the only vector size named in this doc
 - [ ] Raw text (`title`, `description`) and the vector (`embedding`) are separate fields
 - [ ] Null rules are stated: both embedding fields empty only before backfill, both set after
 - [ ] `embedding_model` is set together with every embedding, and search filters on it
@@ -135,10 +137,10 @@ The description must never be replaced by the vector. The page needs the text to
 
 ## Open questions
 
-- Which embedding model, and therefore the real value of `DIMENSION_TODO`? (Next steps.)
-- Final similarity measure and whether the search reports a distance or a similarity (planned cosine; align with `docs/vector-search-learner-notes.md`).
+- ~~Which embedding model and dimension?~~ Decided: `gte-small`, 384.
+- ~~Final similarity measure?~~ Decided: cosine. Sort by distance, show similarity (see `docs/pgvector-setup-plan.md`).
 - Which trusted path writes seed rows and embeddings, given that there is no service-role helper and none should be added without asking? For example, a one-off script run locally, or SQL run in the Supabase dashboard.
-- Final table name (`sample_listings` is the working name).
+- ~~Final table name?~~ Decided: `public.sample_listings`.
 - Should `city` and `asking_price` be filled for every demo listing, or left blank on some?
 
 ## Handoff
