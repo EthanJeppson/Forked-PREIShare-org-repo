@@ -10,9 +10,9 @@ This plan covers turning on vector storage for semantic property search in Supab
 | --- | --- |
 | Table | `public.sample_listings` (new; sponsors' `public.property_listings` is **not** touched) |
 | Embedding column | `embedding` |
-| Model-tag column | `embedding_model` (always `text-embedding-3-small` for now) |
-| Embedding model | OpenAI `text-embedding-3-small` |
-| Embedding dimension | **1536** |
+| Model-tag column | `embedding_model` (always `gte-small` for now) |
+| Embedding model | `gte-small`, via Supabase's built-in AI in an Edge Function (free within plan limits; no outside API key) |
+| Embedding dimension | **384** |
 | Ranking style | Cosine. Sort by cosine **distance**, smallest first, and show **similarity** = 1 − distance (see "Similarity approach") |
 
 If this plan and the data model doc ever disagree, the data model doc wins. Fix the disagreement before writing SQL.
@@ -28,7 +28,7 @@ As with the sponsors migration (`docs/handoff/sprint4-auth-listings-decisions.md
 ## Migration goals (what "done" means)
 
 1. The pgvector extension (`vector`) is enabled in the database.
-2. `public.sample_listings` exists with exactly the columns in step 2 below, including `embedding` as a 1536-length vector.
+2. `public.sample_listings` exists with exactly the columns in step 2 below, including `embedding` as a 384-length vector.
 3. `embedding` and `embedding_model` may be empty (null) until the seed/backfill step runs, but they're always empty together or set together.
 4. Signed-in users can **read** sample listings. Anonymous visitors get nothing. Nobody can write through the app.
 5. The verification checks below pass in the SQL Editor.
@@ -40,7 +40,7 @@ A similarity search function (`match_properties`-style) is **not** part of this 
 | Order | Step | Why this order |
 | ---: | --- | --- |
 | 1 | Enable extension `vector` | The `vector` column type and its distance operators don't exist until the extension is on. Creating the table first would fail. |
-| 2 | Create table `public.sample_listings` with all columns, including `embedding` | Needs step 1 for the `vector(1536)` type. The table has to exist before any security rules can be attached to it. |
+| 2 | Create table `public.sample_listings` with all columns, including `embedding` | Needs step 1 for the `vector(384)` type. The table has to exist before any security rules can be attached to it. |
 | 3 | Turn on Row Level Security, set grants, add the read policy | Rules attach to an existing table. Doing this in the same migration means the table is never readable by `anon`, even briefly. |
 | 4 | Vector index: **skipped** for the demo (see "Index recommendation") | An index needs the column to exist. At demo scale it isn't needed. |
 | 5 | Run the verification checks (by hand, in the SQL Editor, *after* the migration) | Proves the schema is right before any seed data or app code depends on it. |
@@ -50,7 +50,7 @@ A similarity search function (`match_properties`-style) is **not** part of this 
 ### Step 1: enable pgvector
 
 - Enable the `vector` extension **only if it isn't already enabled**, installed into Supabase's `extensions` schema, which is Supabase's recommended home for extensions.
-- Because it lives in `extensions`, the migration should name the type in full as `extensions.vector(1536)`, so it works no matter what search path is active.
+- Because it lives in `extensions`, the migration should name the type in full as `extensions.vector(384)`, so it works no matter what search path is active.
 
 ### Step 2: create `public.sample_listings`
 
@@ -64,7 +64,7 @@ Columns, in this order:
 | `city` | text | null allowed | none | Display only |
 | `asking_price` | numeric(14, 2) | null allowed | none | Empty or greater than 0 (same rule and size as `property_listings.asking_price`) |
 | `created_at` | timestamptz | not null | `now()` | Set by the database |
-| `embedding` | `extensions.vector(1536)` | null allowed | none | See the pairing rule below |
+| `embedding` | `extensions.vector(384)` | null allowed | none | See the pairing rule below |
 | `embedding_model` | text | null allowed | none | See the pairing rule below |
 
 Table-level rule (a check constraint): **`embedding` and `embedding_model` are both null or both not null.** One is never set without the other.
@@ -87,14 +87,14 @@ Following the same pattern as the sponsors migration:
 
 - **Choice: cosine.** In pgvector, the `<=>` operator gives the **cosine distance** between two vectors: 0 means the same direction (same meaning), and bigger numbers mean less alike.
 - **Sort rule for all later search SQL:** order by cosine distance **ascending** (smallest first = best match). For display, show **similarity = 1 − distance** (larger = better). This settles the "distance or similarity?" question from `docs/vector-search-learner-notes.md` §5: the search *sorts* by distance and *shows* similarity, and it must say so.
-- **Why cosine:** it compares the *direction* of two lists of numbers ("what is this about?") and ignores how long the text was. It's the usual default for text embeddings, and `text-embedding-3-small` vectors work well with it.
+- **Why cosine:** it compares the *direction* of two lists of numbers ("what is this about?") and ignores how long the text was. It's the usual default for text embeddings. Because `gte-small` is requested with normalization on, cosine ranking is the natural fit.
 - **Tradeoff:** at sample scale (about 8–20 rows), the database simply compares the query with **every** row (an exact scan). That's always correct and needs no setup. At thousands or millions of rows, an approximate index makes search much faster but adds setup and can occasionally miss the true best match. This tutorial picks correctness and simple SQL over speed.
 - **Note for the later search-function step:** because the operator lives in the `extensions` schema, a function with a locked-down search path must reference it explicitly (or include `extensions` in its search path).
 
 ## Index recommendation
 
 - **Demo scale (tens of rows): no vector index.** An exact scan of 8–20 rows is instant, and it always returns the true nearest listings, which makes the brief's pass/fail checks trustworthy.
-- **If listings grow large later** (roughly thousands of rows or more): add an approximate index in a **separate, later** migration, created after the column exists and after most rows have embeddings. Its operator class must match the cosine choice, and it must be built for the same dimension (1536). That's out of scope for this tutorial.
+- **If listings grow large later** (roughly thousands of rows or more): add an approximate index in a **separate, later** migration, created after the column exists and after most rows have embeddings. Its operator class must match the cosine choice, and it must be built for the same dimension (384). That's out of scope for this tutorial.
 
 ## Environment values (names only, no values in this file)
 
@@ -103,7 +103,7 @@ Following the same pattern as the sponsors migration:
 | *(none)* | **No env vars needed** | — | The migration is pasted into the Supabase SQL Editor while signed in to the dashboard. |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Later (search page) | `.env.local`, Vercel | Already exist. Public, browser-safe. |
 | `SUPABASE_URL` | Later (search server code) | `.env.local`, Vercel | Already exists. The server queries as the signed-in user, so the `authenticated` read policy above is what lets search read rows. |
-| `OPENAI_API_KEY` | Later (generating embeddings) | `.env.local`, Vercel; **server-only** | **New, secret.** Read with `process.env` inside server code only. Never with a `VITE_` prefix, never in git, docs, or chat. Add it to `.env.example` (name only) and `docs/env-var-checklist.md` in the step that first reads it. |
+| *(no embedding provider key)* | — | — | `gte-small` runs inside Supabase, so **no outside API key is needed**. The Edge Function's address is built from the existing `SUPABASE_URL`. If the embedding step finds it needs any new variable, it adds the name to `.env.example` and `docs/env-var-checklist.md` in that same change. |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Not planned** | — | No code reads it, and this plan does not change that. |
 
 **Open: who writes seed rows and embeddings?** Writes need more than the `authenticated` read access above. The seed step must pick one option, with director approval:
@@ -118,7 +118,7 @@ Option (a) needs no new secret in the app and is the default unless the director
 Each check has an intent and a sketch. The migration step may refine the exact SQL, but every intent must be covered. Results are recorded as **NOT RUN** until a human runs them on the real project.
 
 1. **Extension installed:** `vector` appears in the list of installed extensions, in the `extensions` schema.
-2. **Column shape:** `sample_listings` has exactly the 8 columns from step 2, and `embedding`'s type shows as `vector(1536)`.
+2. **Column shape:** `sample_listings` has exactly the 8 columns from step 2, and `embedding`'s type shows as `vector(384)`.
 3. **Null embedding allowed:** a row with title and description but no embedding or model inserts successfully (inside a transaction that is rolled back, so no test data stays behind).
 4. **Pairing rule enforced:** a row with `embedding_model` set but `embedding` empty is **rejected**.
 5. **Blank text rejected:** a row whose title is only spaces is **rejected**.
@@ -150,7 +150,7 @@ select policyname, roles, cmd from pg_policies where tablename = 'sample_listing
 select grantee, privilege_type from information_schema.role_table_grants
 where table_name = 'sample_listings' and grantee in ('anon', 'authenticated');
 
--- 7) operator smoke test (tiny vectors, not 1536)
+-- 7) operator smoke test (tiny vectors, not 384)
 select '[1,2,3]'::extensions.vector <=> '[1,2,4]'::extensions.vector as cosine_distance;
 ```
 
@@ -158,7 +158,7 @@ Checks 4 and 5 should each show a constraint error, which is the expected result
 
 ## Out of scope for this migration plan
 
-- Generating real embeddings, the OpenAI call, or any TypeScript (later steps)
+- Generating real embeddings, writing or deploying the Supabase Edge Function that runs `gte-small`, or any TypeScript (later steps)
 - Seed or sample data rows (the seed step)
 - The `match_properties`-style search function (a later migration)
 - Search API routes and the React search page
@@ -170,7 +170,7 @@ Checks 4 and 5 should each show a constraint error, which is the expected result
 
 ## Consistency checklist (both docs)
 
-- [ ] Table `public.sample_listings`, columns `embedding` and `embedding_model`, model `text-embedding-3-small`, and dimension 1536 are identical here and in `docs/embedding-data-model.md`
+- [ ] Table `public.sample_listings`, columns `embedding` and `embedding_model`, model `gte-small`, and dimension 384 are identical here and in `docs/embedding-data-model.md`
 - [ ] Order is extension → table → RLS/grants, with no index and the checks afterwards
 - [ ] The pairing rule (both embedding fields empty or both set) is in the column plan and in the checks
 - [ ] Environment section names variables only; no values appear anywhere
