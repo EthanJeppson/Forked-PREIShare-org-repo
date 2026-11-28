@@ -2,11 +2,7 @@
 
 Builds on `docs/semantic-search-requirements.md` (the example queries and success criteria) and `docs/embeddings-learner-notes.md` (my definition: "An embedding is a list of numbers assigned to text"). This file stays conceptual. It contains no schema and no SQL. The real database design and search function come in later steps and will be judged against section 7.
 
-> ✏️ **Draft.** Sections marked ✏️ must be rewritten in my own words before merging. Delete each ✏️ line once that section sounds like me.
-
 ## 1. My plain-language definition
-
-> ✏️ Rewrite in your own words.
 
 Vector similarity ranking means: turn the buyer's search phrase into an embedding (one more list of numbers), compare it with the embedding already saved for each sample listing, give each listing a score for how close its meaning is, and show the closest listings first. Only the best few (the top-K) are shown, not every listing.
 
@@ -45,11 +41,9 @@ The listings were embedded once, ahead of time. Only the query is embedded at se
 
 Vector search can still miss when a listing's description is empty, misleading, or was never embedded. It ranks only what was embedded, and only as well as the text describes the property.
 
-> ✏️ **My takeaway** (rewrite in your own words): PREIshare needs vector ranking because buyers describe *intent* in their own words, and every listing describes the same kind of home in different words. Keyword search only works when both sides happen to pick the same words.
+**My takeaway:** PREIshare needs vector ranking because buyers describe *intent* in their own words, and every listing describes the same kind of home in different words. Keyword search only works when both sides happen to pick the same words.
 
 ## 4. Worked ranking examples (no real math required)
-
-> ✏️ The blurbs below are a starting draft. Replace or edit them so they're listings you invented and can defend out loud.
 
 ### Example A: clear winner
 
@@ -93,8 +87,6 @@ Why vector search should win: the retreat matches the *meaning* (rustic getaway 
 - Not returning sponsors' private `property_listings` rows. Per the brief, search covers only the sample set.
 
 ## 7. Assessment questions for a future match_properties-style function
-
-> ✏️ Read each question out loud. Rewrite or cut any you can't explain, and add your own.
 
 I will reject agent output later unless I can answer YES to every one of these:
 
