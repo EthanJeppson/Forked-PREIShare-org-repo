@@ -21,9 +21,9 @@ If this plan and the data model doc ever disagree, the data model doc wins. Fix 
 
 As with the sponsors migration (`docs/handoff/sprint4-auth-listings-decisions.md`): open Supabase Dashboard → **SQL Editor** → **New query**, paste the whole new migration file, and run it. This repo has no Supabase CLI setup (`supabase/config.toml`), so no database connection string is needed.
 
-- The migration is a **new file** in `supabase/migrations/`, named `<timestamp>_sample_listings_pgvector.sql` with a timestamp later than `20250321000000`.
+- The migration is a **new file**: `supabase/migrations/20250315000000_enable_pgvector_properties.sql` (the name the course requires). Its timestamp is earlier than the sponsors file's, which is harmless: migrations here are applied by hand in the SQL Editor, and this table doesn't depend on `property_listings`.
 - The existing file `supabase/migrations/20250321000000_sponsors_properties_rls.sql` must **not** be edited.
-- The whole migration is one file and runs once. Don't re-run it on a table that already holds data.
+- The whole migration is one file. It is written to be safe to re-run (`if not exists`, and the policy is replaced rather than duplicated), and it never drops a table or data.
 
 ## Migration goals (what "done" means)
 
