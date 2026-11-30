@@ -54,7 +54,28 @@ export async function generatePropertyEmbedding(
       message: 'Title and description must both contain text before a listing can be embedded.',
     }
   }
+  return embedText(buildEmbeddingText(input))
+}
 
+/**
+ * Embed a buyer's search phrase with the same model and settings as the listings.
+ * Per docs/embedding-data-model.md the query is embedded as the query text alone (no listing recipe).
+ * Blank or whitespace-only queries return EMPTY_INPUT without calling the provider.
+ */
+export async function generateQueryEmbedding(query: string): Promise<EmbeddingResult> {
+  const text = query.trim()
+  if (text === '') {
+    return {
+      ok: false,
+      code: 'EMPTY_INPUT',
+      message: 'Type a search phrase before searching.',
+    }
+  }
+  return embedText(text)
+}
+
+/** Shared path for listings and queries: one provider call, one length check. */
+async function embedText(text: string): Promise<EmbeddingResult> {
   const supabaseUrl = readEnv('SUPABASE_URL')
   const anonKey = readEnv('VITE_SUPABASE_ANON_KEY')
   if (!supabaseUrl || !anonKey) {
@@ -68,7 +89,7 @@ export async function generatePropertyEmbedding(
 
   let embedding: unknown
   try {
-    embedding = await callEmbedFunction(supabaseUrl, anonKey, buildEmbeddingText(input))
+    embedding = await callEmbedFunction(supabaseUrl, anonKey, text)
   } catch (err) {
     return {
       ok: false,
