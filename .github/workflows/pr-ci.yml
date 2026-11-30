@@ -1,8 +1,8 @@
 # .github/workflows/pr-ci.yml
 # PR CI for the PREIshare dashboard.
 # Source of truth: docs/ci/pipeline-design.md and docs/ci/project-ci-inventory.md.
-# Scaffold only: checkout -> set up Node -> install. Typecheck and build are
-# added in a later step. No env vars, no secrets, no deploy, no Supabase.
+# Steps: checkout -> set up Node -> install -> typecheck -> build.
+# Lint and test are gaps (no scripts). No env vars, no secrets, no deploy, no Supabase.
 
 name: PR CI
 
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   ci:
-    name: Install dependencies
+    name: Install, typecheck, build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -34,3 +34,11 @@ jobs:
       - name: Install dependencies
         # Clean install that follows package-lock.json exactly.
         run: npm ci
+
+      - name: Typecheck
+        # package.json "typecheck": "tsc --noEmit". Fails the job on any type error.
+        run: npm run typecheck
+
+      - name: Build
+        # package.json "build": "vite build" (TanStack Start + Nitro). Needs no env vars.
+        run: npm run build
