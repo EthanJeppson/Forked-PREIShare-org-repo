@@ -22,7 +22,7 @@ No app routes, no Supabase files, and no change to
 
 ## Pull request record
 
-- Pull request URL: REPLACE_WITH_YOUR_PULL_REQUEST_URL
+- Pull request URL: https://github.com/EthanJeppson/Forked-PREIShare-org-repo/pull/97
 - Status: open
 - Merged: no
 
@@ -36,8 +36,8 @@ stays open so the planted mistake does not land on `main`.
 ## CI record
 
 - Workflow file: `.github/workflows/pr-ci.yml` (workflow "PR CI", check `quality`)
-- Result: REPLACE_WITH_passed_OR_failed_OR_did_not_start
-- Actions run URL: REPLACE_WITH_ACTIONS_RUN_URL
+- Result: passed (the `quality` check finished green in 24s)
+- Actions run URL: https://github.com/EthanJeppson/Forked-PREIShare-org-repo/actions/runs/46508094624
 - Checks note: that run tested the branch before this record was added. This
   README edit is a new push, so pr-ci runs again on the same pull request. Read
   the newest `quality` result on the pull request for the latest commit.
