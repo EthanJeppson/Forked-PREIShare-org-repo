@@ -19,6 +19,7 @@ import { Route as DashboardDealsRouteImport } from './routes/dashboard/deals'
 import { Route as DashboardPortfolioRouteImport } from './routes/dashboard/portfolio'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard/profile'
 import { Route as DashboardPropertiesRouteImport } from './routes/dashboard/properties'
+import { Route as ApiPropertiesSearchRouteImport } from './routes/api/properties/search'
 import { Route as DashboardPropertiesNewRouteImport } from './routes/dashboard/properties.new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,11 @@ const DashboardPropertiesRoute = DashboardPropertiesRouteImport.update({
   path: '/properties',
   getParentRoute: () => DashboardRoute,
 } as any)
+const ApiPropertiesSearchRoute = ApiPropertiesSearchRouteImport.update({
+  id: '/api/properties/search',
+  path: '/api/properties/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardPropertiesNewRoute = DashboardPropertiesNewRouteImport.update({
   id: '/new',
   path: '/new',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
+  '/api/properties/search': typeof ApiPropertiesSearchRoute
   '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
 }
 export interface FileRoutesByTo {
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard': typeof DashboardIndexRoute
+  '/api/properties/search': typeof ApiPropertiesSearchRoute
   '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
 }
 export interface FileRoutesById {
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/properties': typeof DashboardPropertiesRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
+  '/api/properties/search': typeof ApiPropertiesSearchRoute
   '/dashboard/properties/new': typeof DashboardPropertiesNewRoute
 }
 export interface FileRouteTypes {
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/dashboard/properties'
     | '/dashboard/'
+    | '/api/properties/search'
     | '/dashboard/properties/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/dashboard/properties'
     | '/dashboard'
+    | '/api/properties/search'
     | '/dashboard/properties/new'
   id:
     | '__root__'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/dashboard/properties'
     | '/dashboard/'
+    | '/api/properties/search'
     | '/dashboard/properties/new'
   fileRoutesById: FileRoutesById
 }
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRouteWithChildren
   LoginRoute: typeof LoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
+  ApiPropertiesSearchRoute: typeof ApiPropertiesSearchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPropertiesRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/api/properties/search': {
+      id: '/api/properties/search'
+      path: '/api/properties/search'
+      fullPath: '/api/properties/search'
+      preLoaderRoute: typeof ApiPropertiesSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/properties/new': {
       id: '/dashboard/properties/new'
       path: '/new'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRouteWithChildren,
   LoginRoute: LoginRoute,
   AuthSignupRoute: AuthSignupRoute,
+  ApiPropertiesSearchRoute: ApiPropertiesSearchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
