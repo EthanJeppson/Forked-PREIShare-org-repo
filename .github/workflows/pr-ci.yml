@@ -1,0 +1,36 @@
+# .github/workflows/pr-ci.yml
+# PR CI for the PREIshare dashboard.
+# Source of truth: docs/ci/pipeline-design.md and docs/ci/project-ci-inventory.md.
+# Scaffold only: checkout -> set up Node -> install. Typecheck and build are
+# added in a later step. No env vars, no secrets, no deploy, no Supabase.
+
+name: PR CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+# Read-only access to the repo; this workflow writes nothing.
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Install dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          # Matches Vercel's Node.js Version setting (24.x, director-reported).
+          node-version: "24"
+          # npm + package-lock.json (inventory), so cache npm downloads.
+          cache: npm
+
+      - name: Install dependencies
+        # Clean install that follows package-lock.json exactly.
+        run: npm ci
