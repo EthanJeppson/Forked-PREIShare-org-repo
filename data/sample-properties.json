@@ -1,0 +1,68 @@
+{
+  "_comment": "Made-up PREIshare sample listings for public.sample_listings (no real addresses or people). Fields match supabase/migrations/20250315000000_enable_pgvector_properties.sql; embedding and embedding_model are added by scripts/seed-property-embeddings.ts. Brief roles (docs/semantic-search-requirements.md): ...01 = A waterfront getaway, ...02 = B family suburban home, ...03 = C walkable city condo, ...04 = D working farmland. A-C avoid their query words in title AND description, because both are embedded. The rest are contrasts and keyword traps.",
+  "properties": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000001",
+      "title": "Secluded lakeside retreat with private dock",
+      "description": "A secluded retreat on the shoreline of a calm lake, tucked among pines at the end of a gravel road. It has a strong vacation-rental history, with summer weekends booked months ahead and steady fall bookings.",
+      "city": "Pine Hollow",
+      "asking_price": 335000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000002",
+      "title": "Four-bedroom house on a quiet cul-de-sac",
+      "description": "A roomy four-bedroom house on a quiet cul-de-sac, two blocks from a top-rated elementary and a large park with a playground. The fenced backyard has space for kids and a dog, and neighbors know each other.",
+      "city": "Maple Ridge",
+      "asking_price": 548000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000003",
+      "title": "Downtown condo above the cafe district",
+      "description": "A bright downtown condo a short stroll from cafes, bakeries, wine bars and late-night bistros. Live music venues and the theater district are around the corner, so a car is optional.",
+      "city": "Harbor City",
+      "asking_price": 412000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000004",
+      "title": "Working farmland with barns and pasture",
+      "description": "One hundred sixty acres of irrigated cropland with a hay barn, equipment shed and fenced pasture for cattle. Fertile soil has produced corn and soybeans for decades.",
+      "city": "Prairie Bend",
+      "asking_price": 1250000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000005",
+      "title": "Industrial loft above a nightclub strip",
+      "description": "An open industrial loft with lake views from the rooftop bar, steps from nightclubs, offices and the late-night food scene. The street stays loud until 2 a.m. on weekends.",
+      "city": "Harbor City",
+      "asking_price": 389000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000006",
+      "title": "Studio above a driving school",
+      "description": "A compact studio apartment on the second floor above a driving school, next to the bus station and a row of bars. Best suited to a single renter who wants a short commute.",
+      "city": "Harbor City",
+      "asking_price": 159000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000007",
+      "title": "Ski-in mountain chalet with hot tub",
+      "description": "A cozy alpine chalet at the base of the ski runs with a stone fireplace and an outdoor hot tub. Winter guests book it every weekend, and it earns well as a holiday rental.",
+      "city": "Summit Peak",
+      "asking_price": 465000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000008",
+      "title": "Fully leased duplex near the university",
+      "description": "A side-by-side duplex three blocks from campus with both units leased on twelve-month terms. It has had steady monthly cash flow and almost no vacancy for five years.",
+      "city": "College Hill",
+      "asking_price": 298000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000009",
+      "title": "Warehouse with loading docks off the highway",
+      "description": "A forty-thousand-square-foot distribution warehouse with six loading docks, thirty-foot ceilings and truck parking. It sits next to the interstate interchange in an industrial park.",
+      "city": "Prairie Bend",
+      "asking_price": 2100000
+    }
+  ]
+}
