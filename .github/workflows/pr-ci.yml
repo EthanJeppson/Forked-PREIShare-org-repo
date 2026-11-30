@@ -8,8 +8,19 @@ name: PR CI
 
 on:
   pull_request:
+    # Only PRs into main (the merge target in docs/ci/pipeline-design.md).
     branches:
       - main
+    # opened = new PR, synchronize = new commits pushed, reopened = PR reopened.
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+# One run per PR at a time: a newer push cancels the older, now-outdated run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # Read-only access to the repo; this workflow writes nothing.
 permissions:
@@ -17,7 +28,9 @@ permissions:
 
 jobs:
   ci:
-    name: Install, lint, typecheck, test, build
+    # This is the check name GitHub shows and branch protection requires.
+    # Do not rename it without updating docs/ci/branch-protection-checklist.md.
+    name: quality
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
