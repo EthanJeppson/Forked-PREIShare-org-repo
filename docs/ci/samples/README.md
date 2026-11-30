@@ -39,5 +39,5 @@ file does not say what it is or where it is, so an AI review of this diff
 cannot copy the answer. The human reviewer judges the AI review against the
 checklist in `docs/ci/human-judgment-checklist.md`.
 
-This sample is never approved and never merged. This note is not approval to
-merge.
+This sample is not approved and is not merged as part of this exercise. This
+note is not approval to merge.
