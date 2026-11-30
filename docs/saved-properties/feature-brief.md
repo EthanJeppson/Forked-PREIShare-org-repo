@@ -38,7 +38,7 @@ Leave these alone. They already exist in this repo:
 
 - Topic 1 (this work): inspect the repo and build the shortlist on branch feature/saved-properties. Stop before the merge pull request for the shortlist.
 - Topic 2: demo, open the pull request, wait for a green pr-ci check (`quality`) and a human review, merge, then confirm the same Production URL. No second host.
-- Exception, recorded on purpose: the course checker reads main, so this brief alone reaches main through a docs-only pull request, reviewed and merged by the director. No shortlist table, route or control merges in topic 1.
+- Exception, recorded on purpose: the course checker reads main, so this brief alone reaches main through a docs-only pull request, reviewed and merged by the director. No shortlist route or control merges in topic 1. Amended 2026-11-30 (director decision): the reviewed `saved_properties` migration and `docs/saved-properties/data-model.md` also reach main through a director-merged pull request, for the same reason.
 
 ## Inspection log
 
