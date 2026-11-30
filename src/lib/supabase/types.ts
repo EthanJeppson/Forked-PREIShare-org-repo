@@ -64,7 +64,21 @@ export type Database = {
       }
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
+    Functions: {
+      // Mirrors supabase/migrations/20250315000001_match_properties_function.sql.
+      // query_embedding is pgvector text, e.g. "[0.1,0.2,...]" (384 numbers).
+      match_properties: {
+        Args: { query_embedding: string; match_count?: number }
+        Returns: Array<{
+          id: string
+          title: string
+          description: string
+          city: string | null
+          asking_price: number | null
+          similarity: number
+        }>
+      }
+    }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }
