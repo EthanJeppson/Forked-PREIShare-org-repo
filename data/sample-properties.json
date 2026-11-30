@@ -10,8 +10,8 @@
     },
     {
       "id": "5eed0000-0000-4000-8000-000000000002",
-      "title": "Four-bedroom house on a quiet cul-de-sac",
-      "description": "A roomy four-bedroom house on a quiet cul-de-sac, two blocks from a top-rated elementary and a large park with a playground. The fenced backyard has space for kids and a dog, and neighbors know each other.",
+      "title": "Four-bedroom house near a top-rated elementary",
+      "description": "A roomy four-bedroom house on a cul-de-sac in a suburban subdivision, two blocks from a top-rated elementary and a park with a playground. There is a fenced backyard for kids, bedrooms upstairs for a growing household, and carpools to soccer practice.",
       "city": "Maple Ridge",
       "asking_price": 548000
     },
@@ -63,6 +63,20 @@
       "description": "A forty-thousand-square-foot distribution warehouse with six loading docks, thirty-foot ceilings and truck parking. It sits next to the interstate interchange in an industrial park.",
       "city": "Prairie Bend",
       "asking_price": 2100000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000010",
+      "title": "Wooded hunting acreage with timber",
+      "description": "Two hundred acres of mature hardwood forest with deer stands, logging trails and an open meadow. The rolling hills have never been farmed and are sold as recreational land.",
+      "city": "Oak Ridge",
+      "asking_price": 640000
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000011",
+      "title": "Vacant commercial lot zoned for retail",
+      "description": "A flat two-acre vacant lot on a busy county road, zoned for retail or a gas station. Utilities are at the property line and the land is ready for a builder.",
+      "city": "Prairie Bend",
+      "asking_price": 275000
     }
   ]
 }
