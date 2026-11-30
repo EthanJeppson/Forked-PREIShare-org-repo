@@ -1,8 +1,8 @@
 # .github/workflows/pr-ci.yml
 # PR CI for the PREIshare dashboard.
 # Source of truth: docs/ci/pipeline-design.md and docs/ci/project-ci-inventory.md.
-# Steps: checkout -> set up Node -> install -> typecheck -> build.
-# Lint and test are gaps (no scripts). No env vars, no secrets, no deploy, no Supabase.
+# Steps: checkout -> set up Node -> install -> lint -> typecheck -> test -> build.
+# No env vars, no secrets, no deploy, no Supabase.
 
 name: PR CI
 
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   ci:
-    name: Install, typecheck, build
+    name: Install, lint, typecheck, test, build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -35,9 +35,17 @@ jobs:
         # Clean install that follows package-lock.json exactly.
         run: npm ci
 
+      - name: Lint
+        # package.json "lint": "eslint ." (config: eslint.config.js). Fails on any lint error.
+        run: npm run lint
+
       - name: Typecheck
         # package.json "typecheck": "tsc --noEmit". Fails the job on any type error.
         run: npm run typecheck
+
+      - name: Test
+        # package.json "test": node --test on src/**/*.test.ts. Runs once and exits (no watch mode).
+        run: npm run test
 
       - name: Build
         # package.json "build": "vite build" (TanStack Start + Nitro). Needs no env vars.
