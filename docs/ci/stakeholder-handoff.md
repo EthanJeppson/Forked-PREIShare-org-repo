@@ -295,10 +295,9 @@ The practice pull request with one planted privacy mistake,
 https://github.com/EthanJeppson/Forked-PREIShare-org-repo/pull/97, is open and
 was not merged. The planted mistake is not on `main`. The practice files live
 only on that pull request's branch, under `docs/ci/samples/`, for learning.
-They are not live member-facing code. Sprint 7 must not merge that sample. An
-earlier copy of the sample, #92, was merged by mistake and then removed from
-`main` by #96. `docs/ci/sample-pr-review/critique-and-prompt-revision.md`
-records that history.
+They are not live member-facing code. Sprint 7 must not merge that sample.
+History of earlier sample pull requests: see
+`docs/ci/sample-pr-review/critique-and-prompt-revision.md`.
 
 ### Decision log: why humans remain the approvers
 
@@ -325,8 +324,9 @@ unbuilt, or work to create.
 - The AI review prompt pack, which is the system instruction, is done. Do not
   treat `docs/ci/ai-pr-review-prompts.md` as unwritten.
 - The existing Production site is already live on the current Vercel project,
-  at https://forked-prei-share-org-repo-coral.vercel.app. Do not create a new
-  hosting project. The next step re-confirms that this same URL still loads.
+  at https://forked-prei-share-org-repo-coral.vercel.app. It was not
+  re-checked in this step, and the next step confirms that this same URL still
+  loads. Do not create a new hosting project.
 - Keep merge decisions with the human named in the roles file. The AI remains
   an advisor.
 - On future pull requests, follow the runbook and the human checklist.
