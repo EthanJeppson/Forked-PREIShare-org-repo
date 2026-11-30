@@ -46,20 +46,20 @@ Related: [feature-brief.md](feature-brief.md) (actor, do-not-recreate list, topi
 ## Second-pass review
 
 - Agent self-check (agent-run, 2026-11-30, file read only, not a live test): the file creates only `saved_properties`. Every policy compares `user_id` to `auth.uid()`. INSERT has WITH CHECK, and UPDATE has USING and WITH CHECK. There is no allow-every-row policy, no anon policy, no extension, no vector column, no search function and no secrets.
-- Reviewed SQL before apply (director): PENDING
+- Reviewed SQL before apply (director): yes (director-reported)
 - Reviewer: Ethan Jeppson
-- Date: PENDING
-- Problems sent back to the agent: PENDING
+- Date: 2026-11-30
+- Problems sent back to the agent: none
 
 ## Apply status
 
-- Existing Supabase project label only (no URL with a key, no password): PENDING
-- Applied / Not applied yet: Not applied yet
+- Existing Supabase project label only (no URL with a key, no password): PREIshare
+- Applied / Not applied yet: Applied 2026-11-30 by the director in the SQL Editor (director-reported). The migration file is now applied and must not be edited; any change goes in a new migration.
 - New Supabase project created: no
 
 ### Checks to run after apply (SQL Editor, read-only)
 
-Each check is NOT RUN until the director runs it and reports the result.
+Result: all three checks passed (director-reported, 2026-11-30). The agent did not run them and has no live database access. The migration's closing comment still says "NOT RUN": it was written before the apply and is left unchanged because the file is applied.
 
 1. Table exists and RLS is on: `select relname, relrowsecurity from pg_class where oid = 'public.saved_properties'::regclass;` should return one row with `relrowsecurity = true`.
 2. Exactly four policies, all for `authenticated`: `select policyname, cmd, roles, qual, with_check from pg_policies where tablename = 'saved_properties' order by policyname;`
@@ -70,4 +70,4 @@ Each check is NOT RUN until the director runs it and reports the result.
 - A hidden Save button is not isolation. These policies are.
 - The service role bypasses RLS. That key is not in this repo, and no code reads `SUPABASE_SERVICE_ROLE_KEY`.
 - Saving needs a real `sample_listings` id. Those rows are seeded outside the app, so an empty table means there is nothing to save.
-- Whether a signed-in investor can actually see another investor's rows is untested until a two-account check runs against the live project. These are file reviews only.
+- Whether a signed-in investor can actually see another investor's rows still untested. The three checks confirm that the table, RLS, policies and keys exist, not how two accounts behave. A two-account check is NOT RUN.
