@@ -36,6 +36,9 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     const initialMode = getInitialMode()
+    // The server renders 'auto'; the saved mode is only readable in the browser,
+    // so it is applied after hydration on purpose.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMode(initialMode)
     applyThemeMode(initialMode)
   }, [])

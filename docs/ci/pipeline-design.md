@@ -35,15 +35,19 @@ order:
    below), with npm's download cache turned on.
 3. **Install dependencies** — `npm ci`: a clean install that follows
    `package-lock.json` exactly and fails if it doesn't match `package.json`.
-4. **Lint** — **gap.** No lint script or tool exists. Skipped.
+4. **Lint** — `npm run lint` (`eslint .`, config in `eslint.config.js`). Added
+   2026-11-30 (director-approved: ESLint + typescript-eslint).
 5. **Typecheck** — `npm run typecheck` (`tsc --noEmit`). Checks types without
    building anything.
-6. **Test** — **gap.** No test script or runner exists. Skipped.
+6. **Test** — `npm run test` (Node's built-in `node --test` on
+   `src/**/*.test.ts`; no watch mode). Added 2026-11-30 (director-approved; no
+   new dependency).
 7. **Build** — `npm run build` (`vite build`, TanStack Start + Nitro). Catches
    broken imports, bundling and route errors on the PR, not after merge.
 
 So the steps the workflow actually runs today are:
-**checkout → setup Node → `npm ci` → `npm run typecheck` → `npm run build`.**
+**checkout → setup Node → `npm ci` → `npm run lint` → `npm run typecheck` →
+`npm run test` → `npm run build`.**
 
 Why this order:
 
@@ -51,8 +55,8 @@ Why this order:
 - Typecheck comes before build because it is faster, and its error names the
   file and line. It is also the check that the Vercel build skips
   (`vite build` does not stop on type errors).
-- When lint and test exist later, they go where steps 4 and 6 are: lint and
-  typecheck first (cheap), then test, then build.
+- Lint and test sit at steps 4 and 6: lint and typecheck first (cheap), then
+  test, then build.
 
 ### Node version
 
@@ -69,9 +73,9 @@ Why this order:
 | Stage | Script or command (from project-ci-inventory) | Required on PR? |
 |-------|-----------------------------------------------|-----------------|
 | Install | `npm ci` (not a script; npm's clean install from `package-lock.json`) | Yes |
-| Lint | **gap** — no `lint` script | No (nothing to run) |
+| Lint | `npm run lint` → `eslint .` | Yes |
 | Typecheck | `npm run typecheck` → `tsc --noEmit` | Yes |
-| Test | **gap** — no `test` script | No (nothing to run) |
+| Test | `npm run test` → `node --test "src/**/*.test.ts"` | Yes |
 | Build | `npm run build` → `vite build` | Yes |
 
 Scripts that exist but must **not** run in PR CI (from the inventory):
@@ -137,8 +141,8 @@ update the inventory first, then this table.
   `embed` Edge Function. Migrations stay pasted by a human into the SQL Editor.
 - Running the app, signing in, or browser/end-to-end tests (Bucket B in the
   inventory).
-- Adding lint or test tools or scripts. That is a separate decision, not part
-  of writing the workflow.
+- Adding more lint or test tools (beyond ESLint and `node --test`, approved
+  2026-11-30), or browser / end-to-end test suites. Each is a separate decision.
 - Type-checking the Deno Edge Function (`supabase/functions/`), which is
   excluded from `tsconfig.json`.
 - Manual QA, product acceptance, and final merge approval (human review).
@@ -157,7 +161,8 @@ update the inventory first, then this table.
 Not solved by this pipeline (still open or human):
 
 - "Nothing blocks a merge": needs branch protection, a human decision.
-- "There are no lint or test scripts yet": gaps below.
+- "There are no lint or test scripts yet": now covered by `npm run lint` and
+  `npm run test` (added 2026-11-30); see `ci-scripts-notes.md`.
 - "No written line between machine checks and human judgment": inventory
   Bucket C, and the AI review prompt pack in a later step. CI is a consistent
   signal; reviewers still own judgment, and AI review prompts will support that
@@ -167,9 +172,10 @@ Not solved by this pipeline (still open or human):
 
 - [x] **Node version:** Vercel shows 24.x (director-reported, 2026-11-30); CI
       uses Node 24.
-- [ ] **Lint:** no script. Add one in Sprint 6? Which tool? (Needs director
-      approval: a new dependency.)
-- [ ] **Test:** no script or runner. Same question.
+- [x] **Lint:** ESLint + typescript-eslint, `npm run lint` (director-approved,
+      2026-11-30).
+- [x] **Test:** Node's built-in test runner, `npm run test` (director-approved,
+      2026-11-30). Unit tests only.
 - [ ] **Tests that need a database:** none exist. If added later, they stay out
       of PR CI until there is a safe test setup with no production data.
 - [ ] **Branch protection:** make this check required on `main`? When?

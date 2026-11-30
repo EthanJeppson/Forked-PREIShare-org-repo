@@ -152,7 +152,7 @@ async function callEmbedFunction(
     })
   } catch (err) {
     const reason = err instanceof Error && err.name === 'TimeoutError' ? 'timed out' : 'could not be reached'
-    throw new Error(`The ${EMBED_FUNCTION_NAME} function ${reason}. Is it deployed?`)
+    throw new Error(`The ${EMBED_FUNCTION_NAME} function ${reason}. Is it deployed?`, { cause: err })
   }
 
   if (!response.ok) {
