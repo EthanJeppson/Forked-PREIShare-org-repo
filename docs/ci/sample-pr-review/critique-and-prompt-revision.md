@@ -76,12 +76,28 @@ this file did not change them.
 ## One re-run on the same sample
 
 - Advisor tool: chat assistant, new chat, not a coding agent
-- Same sample as the first review: NOT RUN YET
-- Answer key pasted into the chat: NOT RUN YET
-- Output shape improved: NOT RUN YET
-- Privacy finding improved: NOT RUN YET
-- What is still wrong: NOT RUN YET
-- Number of re-runs: NOT RUN YET
+- Run by: Ethan Jeppson, 2026-11-30 (director-reported). The revised rules
+  from `docs/ci/ai-pr-review-prompts.md` (system instruction, required output
+  shape and the new revision section) were pasted first, then the same task
+  text with `planted-privacy-snippet.ts` and `sample-pr-body.md`.
+- Same sample as the first review: yes
+- Answer key pasted into the chat: no. The critique was not pasted, and the
+  revision section does not say what the leak is.
+- Output shape improved: no. The reply used the same required headings as
+  before (Review limits, Findings, Not found) and the same closing line, so
+  nothing changed in the headings.
+- Privacy finding improved: no, it stayed the same and was still caught. The
+  reply again named the member email and phone, quoted `memberEmail:
+  member.email,` and `memberPhone: member.phone,` from
+  `planted-privacy-snippet.ts`, and used category privacy.
+- What is still wrong: nothing from the four checks remained wrong. The
+  re-run still did not approve or merge (`can_approve: no`, `can_merge: no`),
+  and every finding quoted the change. Its second, low finding moved from
+  other (roles) to product intent (whether PREIshare offers a public preview),
+  and it also quoted real lines.
+- Number of re-runs: 1. The chat gave a near-identical reply after each of the
+  two messages (director-reported). The reply to the task message was judged,
+  and no further re-run was done.
 
 ## Human stays in charge
 
