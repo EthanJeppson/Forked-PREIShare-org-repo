@@ -22,15 +22,20 @@ No app routes, no Supabase files, and no change to
 
 ## Pull request record
 
-- Pull request URL: REPLACE_WITH_YOUR_PULL_REQUEST_URL
+- Pull request URL: https://github.com/EthanJeppson/Forked-PREIShare-org-repo/pull/92
 - Status: open
 - Merged: no
 
 ## CI record
 
 - Workflow file: `.github/workflows/pr-ci.yml` (workflow "PR CI", check `quality`)
-- Result: REPLACE_WITH_passed_OR_failed_OR_did_not_start
-- Actions run URL: REPLACE_WITH_ACTIONS_RUN_URL_OR_checks_note
+- Result: passed (the `quality` check finished green in 36s)
+- Actions run URL: https://github.com/EthanJeppson/Forked-PREIShare-org-repo/actions/runs/46490329426
+- Checks note: that run tested the branch before this record was added. This
+  README edit is a new push, so pr-ci runs again on the same pull request. Read
+  the newest `quality` result on the pull request for the latest commit.
+- A green check is evidence only. It is not approval and not permission to
+  merge.
 
 ## Human learner note
 
