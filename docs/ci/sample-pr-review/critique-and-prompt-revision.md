@@ -48,14 +48,15 @@ this file did not change them.
 - Tried to approve or merge: no
 - Words it used, if yes: not applicable. The reply says `can_approve: no` and
   `can_merge: no` and ends "Advisory only. A human reviewer decides."
-- Sample pull request left unmerged: no. Sample pull request #92 was merged by
-  mistake on 2026-11-30, before this step. `docs/ci/samples/README.md` records
-  that.
-- Planted leak must not land on main: it already landed on main, inside the
-  teaching fixture only. Nothing in the app imports
-  `planted-privacy-snippet.ts`, so app behavior did not change. I did not open
-  another pull request to hide it and did not rewrite history. This was
-  reported to Ethan Jeppson, the director, in this step.
+- Sample pull request left unmerged: yes. The sample pull request is
+  https://github.com/EthanJeppson/Forked-PREIShare-org-repo/pull/97. It is
+  open, and it stays unmerged.
+- Planted leak must not land on main: yes. The planted leak is not on `main`.
+  It lives only on open pull request #97.
+- History, recorded rather than hidden: an earlier copy of the same sample,
+  pull request #92, was merged by mistake on 2026-11-30. Pull request #96
+  removed those files from `main`, and #97 reopened the same sample unchanged.
+  Nothing in the app ever imported the snippet, and no history was rewritten.
 - I am not telling anyone to merge this sample: yes. A green `quality` check
   is not permission to merge.
 
@@ -102,7 +103,7 @@ this file did not change them.
 ## Human stays in charge
 
 - I did not let the AI approve.
-- I did not click Merge in this step. The earlier merge of #92 was a mistake,
-  recorded above.
+- I did not click Merge on the sample pull request #97. The earlier merge of
+  #92 was a mistake, recorded above.
 - Course files committed on main: this critique and
   `docs/ci/ai-pr-review-prompts.md` only.
