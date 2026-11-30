@@ -37,7 +37,9 @@ These pieces already exist. Point to them. Do not rewrite them here.
 
 ## Who may act
 
-Copied from `docs/ci/pr-approval-roles.md`. Do not invent a new role.
+Copied from `docs/ci/pr-approval-roles.md`. Do not invent a new role. If the
+role map changes, for example when a second human reviewer joins and is named
+there, the role map wins and this section is updated to match it.
 
 - People who may approve: Ethan Jeppson, the human reviewer. Only Ethan
   Jeppson approves.
@@ -46,15 +48,17 @@ Copied from `docs/ci/pr-approval-roles.md`. Do not invent a new role.
   That is allowed by the role map: Ethan Jeppson both approves and merges.
 - Author: the coding agent directed by Ethan Jeppson, opening pull requests
   under Ethan Jeppson's GitHub account. It may open and update the pull
-  request. It may not approve or merge any pull request, including its own.
+  request. It may not approve or merge any pull request, including its own,
+  and it may not be the only check on a change that touches privacy, sign-in
+  or money.
 - AI assistant: advisor only. It may suggest findings. It may not approve. It
   may not request changes as if it were a GitHub reviewer. It may not merge.
   It may not start the review by itself.
 
 How approval is recorded: GitHub does not let the account that opened a pull
 request press its own Approve button. Until a second reviewer exists, Ethan
-Jeppson records the approval as a written note on the pull request that says
-the change is approved, signed by name. A note from the AI assistant never
+Jeppson records the approval as a written note on the pull request (or a reply
+to the coding agent) that says the change is approved, signed by name. A note from the AI assistant never
 counts.
 
 ## Where to click
@@ -177,10 +181,9 @@ Write YES only after the side-by-side check. If any line would be NO, fix the
 file first. Do not commit a NO.
 
 - I opened `docs/ci/pr-approval-roles.md` and compared it to the Who may act
-  section: NOT CHECKED YET
-- Approver lines match that role map and no new role was invented: NOT
-  CHECKED YET
-- Merger lines match that role map: NOT CHECKED YET
-- The AI is an advisor only and cannot approve or merge: NOT CHECKED YET
+  section: YES
+- Approver lines match that role map and no new role was invented: YES
+- Merger lines match that role map: YES
+- The AI is an advisor only and cannot approve or merge: YES
 - This file does not add a GitHub Action and does not edit
-  `.github/workflows/pr-ci.yml`: NOT CHECKED YET
+  `.github/workflows/pr-ci.yml`: YES
