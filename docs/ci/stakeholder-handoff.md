@@ -205,3 +205,137 @@ risks faster, but people still approve and merge, handle secrets, and judge the
 product. Admins should now enable branch protection using the checklist; the
 next sprint should add tests for auth and server code, settle the
 Supabase-in-CI policy, and try the AI prompts on real PRs.
+
+---
+
+## Topic 2: AI review overlay on the finished CI gate
+
+The topic 1 record above stays in force. Continuous integration is already
+done. The GitHub Actions workflow at `.github/workflows/pr-ci.yml` already
+installs, lints, typechecks, tests and builds on every pull request into
+`main`, in its `quality` check. This section does not rebuild that workflow,
+the prompt pack or the live site. It tells stakeholders how human review sits
+on top of that finished gate.
+
+Sections 1 to 9 were written before topic 2. Where they differ from this
+section, this section is the current record. Two things changed: branch
+protection is now on (see below), and the three prompts in
+`docs/ci/ai-pr-review-prompts.md` were replaced by one review contract.
+
+### What the AI review can and cannot do
+
+The AI review can:
+
+- Suggest findings on a pull request in the required output shape from the
+  system instruction: Review limits, Findings (severity, evidence, category,
+  question_for_human) and Not found.
+- Help a human reviewer look faster. It is an advisor only.
+
+The AI review cannot:
+
+- Approve a pull request.
+- Merge a pull request.
+- Request changes as if it were a GitHub reviewer.
+- Replace a human decision about sign-in, money, privacy or product intent.
+- Count as a required GitHub status check or a required reviewer.
+- Start a review by itself. A person opens the chat assistant.
+
+A green CI check is evidence that the commands passed. It is not permission to
+merge.
+
+### Where to read the overlay
+
+Do not look for a second handoff file. Start with the overview, then open the
+piece you need.
+
+| Piece | Path | What a stakeholder uses it for |
+| --- | --- | --- |
+| Overlay overview | `docs/ci/ai-review-overlay-brief.md` | Why this review layer exists, and the four risks |
+| Who may approve and who may merge | `docs/ci/pr-approval-roles.md` | Humans only; the AI is an advisor |
+| System instruction and output shape | `docs/ci/ai-pr-review-prompts.md` | How the AI must answer |
+| Human-judgment checklist | `docs/ci/human-judgment-checklist.md` | Sign-in, money, privacy and product intent |
+| Review runbook | `docs/ci/ai-review-orchestration.md` | The same six stop points every time |
+| Sample AI findings | `docs/ci/sample-pr-review/ai-findings.md` | The saved advisor reply on the practice sample |
+| Sample critique and prompt revision | `docs/ci/sample-pr-review/critique-and-prompt-revision.md` | What the practice review taught us |
+| Branch-protection record | `docs/ci/branch-protection-checklist.md` (Enforcement record) | What GitHub actually saved |
+| Practice sample | `docs/ci/samples/README.md` on the branch of open pull request #97 (`docs/sample-planted-privacy-reopen`) | The planted privacy sample; not app code, and not on `main` |
+
+### Branch protection: enforced now versus only documented
+
+Copied from the Enforcement record in `docs/ci/branch-protection-checklist.md`
+(2026-11-30, classic branch protection on `main`). This handoff does not change
+GitHub settings.
+
+#### Enforced on this repository now
+
+- A pull request is required before merging into `main`.
+- 1 approving review is required before merge.
+- The status check `quality`, from the existing `.github/workflows/pr-ci.yml`,
+  must pass before merge. It is the only required check, and the Vercel checks
+  are not required.
+
+#### Documented but not enforced on this plan
+
+- Admins can bypass the rule. "Do not allow bypassing the above settings" was
+  left off on purpose, because GitHub does not let the account that opens a
+  pull request approve it, and every pull request here opens under Ethan
+  Jeppson's account. Until a second human reviewer exists, the human approval
+  is the signed written note described in `docs/ci/pr-approval-roles.md`, and a
+  bypass merge is not a GitHub-enforced approval.
+- Limiting who may merge to Ethan Jeppson is not attempted in GitHub. It is a
+  written rule in the roles file, not a setting.
+- "Require branches to be up to date before merging" is left off.
+
+The AI assistant is not a required approver and is not a required status
+check.
+
+### Sample privacy pull request
+
+The practice pull request with one planted privacy mistake,
+https://github.com/EthanJeppson/Forked-PREIShare-org-repo/pull/97, is open and
+was not merged. The planted mistake is not on `main`. The practice files live
+only on that pull request's branch, under `docs/ci/samples/`, for learning.
+They are not live member-facing code. Sprint 7 must not merge that sample. An
+earlier copy of the sample, #92, was merged by mistake and then removed from
+`main` by #96. `docs/ci/sample-pr-review/critique-and-prompt-revision.md`
+records that history.
+
+### Decision log: why humans remain the approvers
+
+Approval and merge stay with the human named in `docs/ci/pr-approval-roles.md`:
+Ethan Jeppson approves as the human reviewer and merges as the maintainer. A
+passing CI run cannot judge these four risks. The AI may comment. A person must
+decide, and any fail or unresolved needs-info on the checklist blocks merge even
+when `quality` is green.
+
+| Risk | Why a human must decide | Artifact that supports the person |
+| --- | --- | --- |
+| Sign-in | A change can pass every test and still let the wrong person into signed-in pages such as the dashboard and search, or lock the right member out. | Roles file and human-judgment checklist |
+| Money | PREIshare has no payment code today, but listings and dashboards show prices and financial figures. Whether a number is right, or whether a new charge was agreed, is not something an AI comment may accept. | Human-judgment checklist |
+| Privacy | The practice review planted a privacy mistake on purpose. The AI flagged it, and the human reviewer judged those notes with the checklist, as recorded in the critique. | Checklist and critique file |
+| Product intent | A change can be technically fine and still drift from what PREIshare is for: helping someone decide what to do next with a building, neighborhood or deal. | Overlay brief and checklist |
+
+### Sprint 7 next actions
+
+These items are already done and working. Do not list them as missing,
+unbuilt, or work to create.
+
+- The pull-request CI workflow is done and running. Do not rebuild
+  `.github/workflows/pr-ci.yml`.
+- The AI review prompt pack, which is the system instruction, is done. Do not
+  treat `docs/ci/ai-pr-review-prompts.md` as unwritten.
+- The existing Production site is already live on the current Vercel project,
+  at https://forked-prei-share-org-repo-coral.vercel.app. Do not create a new
+  hosting project. The next step re-confirms that this same URL still loads.
+- Keep merge decisions with the human named in the roles file. The AI remains
+  an advisor.
+- On future pull requests, follow the runbook and the human checklist.
+- When a second human reviewer joins, name them in the roles file, then turn
+  off admin bypass using the branch-protection checklist. Until then, leave that
+  honest gap recorded. The gap does not mean CI was never built.
+- Leave sample pull request #97 open and unmerged.
+
+### What stakeholders should remember
+
+The automatic checks stay required evidence. The person who approves is still
+a person. The sample privacy change was not merged.
