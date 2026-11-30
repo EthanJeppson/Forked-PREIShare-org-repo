@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
-import { getSession } from '../lib/auth/session'
-import type { ServerSession } from '../lib/auth/session'
-import { createServerSupabaseClient } from '../lib/supabase.server'
+import { getSession } from '../lib/auth/session.ts'
+import type { ServerSession } from '../lib/auth/session.ts'
+import { createServerSupabaseClient } from '../lib/supabase.server.ts'
 import type { SavedProperty } from '../types'
 
 // Server functions for the signed-in investor's private shortlist
