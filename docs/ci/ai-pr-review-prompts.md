@@ -37,8 +37,9 @@ passed. It is not permission to merge.
 
 1. Check the `quality` result on the pull request first. If it is red, fix that
    before asking an AI anything.
-2. Paste the **System instruction** section below to the model, then write a
-   one-off task prompt (see the last section).
+2. Paste both the **System instruction** section and the **Required output
+   shape** section below to the model, then write a one-off task prompt (see
+   "What a one-off task prompt must include").
 3. Read every finding as advice. Check its evidence against the change
    yourself, and answer its `question_for_human`. You decide.
 4. **Never paste secrets.** No `.env` or `.env.local` contents, no Supabase
@@ -48,7 +49,8 @@ passed. It is not permission to merge.
 
 ## System instruction
 
-Paste this section to the model before any one-off task prompt.
+Paste this section, together with the Required output shape section below, to
+the model before any one-off task prompt.
 
 ```text
 ROLE
