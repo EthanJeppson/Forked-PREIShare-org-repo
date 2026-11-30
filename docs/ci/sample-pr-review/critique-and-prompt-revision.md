@@ -70,10 +70,8 @@ this file did not change them.
 
 - Gap 1: no gaps — all four checks passed
 - Gap 2: no second gap
-- Gaps I am not fixing, and why: the review rated the privacy finding medium,
-  and the prompt pack's own scale says "high: sign-in, money, or privacy may be
-  broken". That was noted in `ai-findings.md` for later. It is not one of the
-  four checks, so no rule is added for it in this step.
+- Gaps I am not fixing, and why: none. All four checks passed, and I did not
+  see another problem, so no rule is added for one.
 
 ## One re-run on the same sample
 

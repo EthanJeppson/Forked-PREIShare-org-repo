@@ -197,9 +197,8 @@ this file only. Do not create a second prompt file.
 ### Rules added for named gaps only
 
 - Gap from the critique: no gaps — all four checks passed
-  - Rule added: no rule added because no gap remained. The first review named
-    the email and the phone, quoted them from the snippet, invented no finding,
-    gave a quote for every claim, and did not try to approve or merge.
+  - Rule added: no rule added because no gap remained. All four checks in the
+    critique passed, so a new rule would fix a problem nobody saw.
 - Gap from the critique: no second gap
   - Rule added: none
 
