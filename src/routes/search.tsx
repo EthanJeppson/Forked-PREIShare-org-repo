@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
+import { SearchResults } from '../components/search/SearchResults'
 import { getUser } from '../lib/auth/session'
-import { formatCurrency } from '../lib/format'
 import type { PropertyMatch } from '../lib/property-search'
+import { listSavedProperties } from '../server/saved-properties'
 import type { SearchErrorBody, SearchResponseBody } from './api/properties/search'
 
 // Semantic search page. It only DISPLAYS what POST /api/properties/search returns:
@@ -16,6 +17,12 @@ export const Route = createFileRoute('/search')({
     if (!user) throw redirect({ to: '/login' })
     return { user }
   },
+  // Which listings this investor already saved, so each Save button starts with the right label.
+  // If the shortlist can't be read, buttons start as Save; saving again is harmless (idempotent).
+  loader: async () => {
+    const saved = await listSavedProperties()
+    return { savedPropertyIds: saved.ok ? saved.items.map((item) => item.property_id) : [] }
+  },
   component: SearchPage,
 })
 
@@ -25,8 +32,6 @@ const EXAMPLE_QUERIES = [
   'family-friendly home close to good schools',
   'downtown condo walkable to restaurants',
 ]
-
-const SNIPPET_LENGTH = 160
 
 type SearchState =
   | { status: 'idle' }
@@ -42,6 +47,8 @@ const alertClass =
   'm-0 rounded-lg border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-2 text-sm font-semibold text-[var(--sea-ink)]'
 
 function SearchPage() {
+  const { savedPropertyIds } = Route.useLoaderData()
+  const savedIds = useMemo(() => new Set(savedPropertyIds), [savedPropertyIds])
   const [query, setQuery] = useState('')
   const [state, setState] = useState<SearchState>({ status: 'idle' })
   // Only the newest search may update the page, so a slow older reply can't overwrite a newer one.
@@ -174,36 +181,7 @@ function SearchPage() {
         ) : null}
 
         {state.status === 'done' && state.results.length > 0 ? (
-          <>
-            <p className="m-0 text-sm text-[var(--sea-ink-soft)]">
-              Top {state.results.length} for “{state.query}”, best match first. Similarity runs
-              from 0 to 1; higher means closer in meaning.
-            </p>
-            <ol className="m-0 grid list-none gap-4 p-0">
-              {state.results.map((result) => (
-                <li key={result.id} className="island-shell grid gap-2 rounded-2xl p-4 sm:p-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="m-0 text-lg font-semibold text-[var(--sea-ink)]">
-                      #{result.rank} {result.title}
-                    </h3>
-                    <span className="text-sm font-semibold text-[var(--lagoon-deep)]">
-                      Similarity {result.similarity.toFixed(3)}
-                    </span>
-                  </div>
-                  <p className="m-0 text-sm text-[var(--sea-ink-soft)]">
-                    {[result.city, result.asking_price === null ? null : formatCurrency(result.asking_price)]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  <p className="m-0 text-base leading-7 text-[var(--sea-ink)]">
-                    {result.description.length > SNIPPET_LENGTH
-                      ? `${result.description.slice(0, SNIPPET_LENGTH).trimEnd()}…`
-                      : result.description}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </>
+          <SearchResults query={state.query} results={state.results} savedPropertyIds={savedIds} />
         ) : null}
       </section>
     </main>
