@@ -100,3 +100,83 @@ relying on the "don't merge on red" team rule. A green check means the
 automated gates passed — not that product or security review is done. Until a
 maintainer enables the setting, `main` stays unprotected and this file is a plan,
 not a fact.
+
+## Enforcement record
+
+This section was added after the existing checklist. The sections above stay in
+this file. They describe the rules we intended, and the "Status on 2026-11-30"
+line near the top was written before this attempt. This section records what
+GitHub actually saved. Branch protection is a GitHub website setting, not code.
+Writing this file does not turn a rule on. A rule that did not save is not
+enforced. Do not describe it as on.
+
+- Date: 2026-11-30
+- GitHub user who tried: EthanJeppson (Ethan Jeppson)
+- Repository visibility seen on the repo page: public
+- Could open Settings and change rules: yes, I am an admin, and the save worked
+- Screen used: classic branch protection (Settings → Branches). No ruleset was
+  created.
+- Branch name pattern: `main`
+- Paid upgrade: No paid GitHub upgrade was purchased. No trial was started.
+
+Sources: Ethan Jeppson made the change on the Settings page and confirmed it
+after a refresh (director-reported). A read-only `gh api` check of `main`'s
+branch protection, run by the coding agent on the same day, showed the same
+settings (agent-run). The coding agent did not change any setting.
+
+### Intended rules versus what saved
+
+Roles copied from `docs/ci/pr-approval-roles.md`: the approver is Ethan
+Jeppson (human reviewer) and the merger is Ethan Jeppson (maintainer), the same
+person. The role map does not state an approval count, so the count defaulted
+to 1, because this gate needs at least one human approval.
+
+- Require a pull request before merging. Wanted: yes. Result: saved. What I
+  saw after refresh: the rule for `main` was still listed with this setting
+  on.
+- Human approvals before merge. Count: 1. Approver from
+  `docs/ci/pr-approval-roles.md`: Ethan Jeppson, the human reviewer. The count
+  is at least 1. The AI assistant is not an approver. Result: saved. What I saw
+  after refresh: the setting was still on. Open sample pull request #97 shows
+  "Review required" and "Merging is blocked" until 1 approving review exists.
+- Required status check from the existing workflow
+  `.github/workflows/pr-ci.yml`. Exact check name selected: `quality` (the job
+  name in workflow "PR CI", reported by GitHub Actions). It is the only
+  required check, and the Vercel checks are not required. No new workflow was
+  added. Result: saved. What I saw after refresh: `quality` was still listed
+  as required. Pull request #97 lists the checks as passed.
+- Who may merge, from `docs/ci/pr-approval-roles.md`: Ethan Jeppson, the
+  maintainer. Did GitHub limit merge to that person? no. Result: not
+  attempted. "Restrict who can push" was not used, so this limit is not
+  enforced by GitHub.
+
+Also left off on purpose: require branches to be up to date, lock branch,
+required signed commits, required deployments and required linear history.
+Force pushes and branch deletion on `main` are not allowed.
+
+### Gaps
+
+- Admins can bypass the rule. "Do not allow bypassing the above settings" was
+  left off on purpose, because GitHub does not let the account that opens a
+  pull request approve it, and every pull request here opens under Ethan
+  Jeppson's account. GitHub shows admins a "Merge without waiting for
+  requirements to be met (bypass rules)" box. No person was added to a bypass
+  list. Until a second human reviewer exists, a merge by bypass is not a
+  GitHub-enforced approval. The human approval is still the signed written note
+  described in `docs/ci/pr-approval-roles.md`.
+- Who may merge is not limited by GitHub (not attempted). The rule that only
+  Ethan Jeppson merges is a written rule, not a GitHub setting.
+- "Require branches to be up to date" is not enforced (left off, as the
+  checklist above allows while pull requests merge one at a time).
+
+### What humans still do
+
+People still follow `docs/ci/human-judgment-checklist.md` and
+`docs/ci/ai-review-orchestration.md` before merge, including when GitHub's rule
+is bypassed or did not save. The sample review in
+`docs/ci/sample-pr-review/critique-and-prompt-revision.md` is advice only and
+is not a required status check. As `docs/ci/ai-review-overlay-brief.md`
+already says, the AI may suggest findings but may not approve or merge a pull
+request. The AI assistant is not an approver and not a required check. The
+existing pr-ci workflow remains the only automated check this record tried to
+require. Sample pull request #97 stays open and is not merged.
