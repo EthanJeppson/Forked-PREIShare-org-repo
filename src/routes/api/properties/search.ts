@@ -14,6 +14,7 @@ import { createServerSupabaseClient } from '../../../lib/supabase.server'
 //   200 { query, results: [{ id, title, description, city, asking_price, similarity, rank }] }
 //       similarity = 1 - cosine distance, HIGHER = closer meaning; rank 1 = best.
 //   400 { error, code: 'EMPTY_QUERY' | 'QUERY_TOO_LONG' | 'BAD_REQUEST', results: [] }
+//   405 { error, code: 'METHOD_NOT_ALLOWED', results: [] }   for GET
 //   401 { error, code: 'UNAUTHENTICATED', results: [] }   sample listings are for signed-in users
 //   500 { error, code: 'SEARCH_UNAVAILABLE', results: [] } details go to the server log only
 
@@ -27,7 +28,13 @@ export type SearchResponseBody = {
 
 export type SearchErrorBody = {
   error: string
-  code: 'EMPTY_QUERY' | 'QUERY_TOO_LONG' | 'BAD_REQUEST' | 'UNAUTHENTICATED' | 'SEARCH_UNAVAILABLE'
+  code:
+    | 'EMPTY_QUERY'
+    | 'QUERY_TOO_LONG'
+    | 'BAD_REQUEST'
+    | 'METHOD_NOT_ALLOWED'
+    | 'UNAUTHENTICATED'
+    | 'SEARCH_UNAVAILABLE'
   results: []
 }
 
@@ -39,6 +46,8 @@ function errorResponse(status: number, code: SearchErrorBody['code'], error: str
 export const Route = createFileRoute('/api/properties/search')({
   server: {
     handlers: {
+      // Without this, a GET would fall through to the app's HTML shell. This route only answers POST.
+      GET: () => errorResponse(405, 'METHOD_NOT_ALLOWED', 'Use POST with JSON { "query": "..." }.'),
       POST: async ({ request }) => {
         let body: unknown
         try {
