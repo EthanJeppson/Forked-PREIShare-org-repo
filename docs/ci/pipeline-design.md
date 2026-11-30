@@ -59,9 +59,9 @@ Why this order:
 - Rule: CI uses **the same Node.js major version as Vercel's build** (Vercel →
   Project Settings → Build and Deployment → Node.js Version), so CI and Vercel
   build the app the same way. Director decision, 2026-11-30.
-- The exact major version is **not confirmed yet** (open question below). It must
-  be filled in before the YAML step. The repo has no `.nvmrc` or `engines` field
-  to read it from.
+- Vercel shows **24.x** (director-reported, 2026-11-30), so CI uses
+  `node-version: "24"`. The repo has no `.nvmrc` or `engines` field, so if
+  Vercel's setting changes, update the workflow by hand.
 - Local development uses Node 25; that does not set the CI version.
 
 ## Commands / scripts (from inventory)
@@ -165,8 +165,8 @@ Not solved by this pipeline (still open or human):
 
 ## Open questions / gaps
 
-- [ ] **Node version:** which major version does Vercel's Node.js Version
-      setting show? Fill it in before the YAML step.
+- [x] **Node version:** Vercel shows 24.x (director-reported, 2026-11-30); CI
+      uses Node 24.
 - [ ] **Lint:** no script. Add one in Sprint 6? Which tool? (Needs director
       approval: a new dependency.)
 - [ ] **Test:** no script or runner. Same question.
