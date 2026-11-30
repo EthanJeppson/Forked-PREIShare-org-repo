@@ -28,7 +28,10 @@ Roles come from `docs/ci/pr-approval-roles.md`:
    checklist never overrides a failed automatic check.
 2. Read AI assistant notes only as suggestions. A note's `category` (sign-in,
    money, privacy, product intent, other) tells you which section to check;
-   its `evidence` tells you where to look.
+   its `evidence` tells you where to look. A note in the `other` category
+   (for example migrations, secrets or weakened CI) is still checked by the
+   human reviewer: if it bears on sign-in, money, privacy or product intent,
+   mark that section; if not, the human reviewer settles it before approving.
 3. For each of the four sections, look at the evidence yourself, then mark
    exactly one outcome: pass, fail, or needs-info. Write one line saying what
    you looked at.
@@ -204,7 +207,11 @@ checklist does not waive it. If all pass, this checklist still runs.
 The human reviewer fills this in with an imaginary change. It is practice, not
 the sample pull request review a later step runs.
 
-- Imaginary change:
-- Section marked:
-- Outcome:
-- Why a green `quality` check does not allow merge:
+- Imaginary change: the public listing page prints the owner's email,
+  member@example.com, under each listing. The `quality` check is green.
+- Section marked: Privacy
+- Outcome: fail
+- Why a green `quality` check does not allow merge: every command in the
+  `quality` check can pass while a private email is shown to people who
+  should not see it. A privacy fail blocks merge, so the maintainer does not
+  merge until the change is fixed and the section is marked again.
