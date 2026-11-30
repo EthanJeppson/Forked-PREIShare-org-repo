@@ -65,6 +65,10 @@ Missing common checks:
 - lint: **MISSING**
 - test: **MISSING**
 
+> **Update 2026-11-30:** after this inventory, `lint` (`eslint .`) and `test`
+> (`node --test "src/**/*.test.ts"`) were added with director approval. See
+> [ci-scripts-notes.md](ci-scripts-notes.md) for the current scripts.
+
 ## Bucket A — Headless-safe on GitHub-hosted runners
 
 Needs only a clean checkout, `npm ci` from the lockfile, and public npm
