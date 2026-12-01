@@ -4,7 +4,7 @@ import { useRouterState } from '@tanstack/react-router'
 import { Header } from './Header'
 import { MobileNav } from './MobileNav'
 import { Sidebar } from './Sidebar'
-import { navConfig } from '../layout/navConfig'
+import { navConfig } from './nav-config'
 
 export type AppShellProps = {
   /** The current dashboard page. Rendered in the main content region. */
