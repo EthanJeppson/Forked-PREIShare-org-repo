@@ -1,0 +1,108 @@
+# Saved Properties production verification
+
+Live proof on the existing Production site. Topic 1's local checklist is already completed. This file does not rebuild the feature.
+
+Results are labelled **director-reported** (seen by Ethan Jeppson in the browser or the Vercel dashboard) or **agent-run** (`curl` and `gh` checks by the coding agent). Anything not seen says **not observed**.
+
+## Result
+
+- Result: PASS, on the second check, after a Production configuration fix. The first check on the same day was a FAIL. Both are recorded below.
+- Checked at: first check about 2026-12-01 11:20 MST (18:20 UTC), FAIL. Second check 2026-12-01 11:59–12:05 MST (18:59–19:05 UTC), PASS.
+- Checker: Ethan Jeppson (browser and dashboard), with agent-run status checks
+
+## Production URL
+
+- Copied from: docs/saved-properties/production-deploy-check.md
+- URL used: https://forked-prei-share-org-repo-coral.vercel.app/
+- Same existing Hobby project as Sprint 1: yes
+- This address is a Preview URL, localhost, or the host dashboard: no
+- Address seen and not accepted: `forked-prei-share-org-repo-knjgtdmon-ethan-j.vercel.app`, the unique link of one deployment (it has a deployment code in the host). It was listed in the Vercel dashboard and was not used as proof.
+
+## First check (FAIL)
+
+- What happened: on the Production login page, signing in showed "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. See docs/setup/supabase-env-checklist.md" (director-reported).
+- Why (agent-run): the Production build served then, from commit `5869264` and built 2026-12-01 18:16 UTC, had no Supabase project address in its sign-in code (`/assets/supabase.client-Cw4wRj3C.js`). The `VITE_` values were empty when Vercel built it.
+- Root cause (director-reported): the existing project had **no** environment variables set for Production. `docs/saved-properties/env-var-verification.md` had wrongly recorded all four names as present, and it is corrected in the same pull request as this file.
+- Fix, on the existing project only: Ethan Jeppson added `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `SUPABASE_URL` for Production in the Vercel dashboard, then redeployed the Production deployment. `SUPABASE_SERVICE_ROLE_KEY` was left out on purpose, because no code reads it. No values were copied into git or chat. No new project was created, and no application code changed.
+- After the fix (agent-run, about 18:56 UTC): the new sign-in code (`/assets/supabase.client-C4iZ7u9c.js`) contains the Supabase project address and has no `service_role` reference.
+
+## HTTP status and screen (second check)
+
+- How you checked: `curl -s -o /dev/null -w "%{http_code}"`, with and without `-L` (agent-run, 2026-12-01 18:55–18:57 UTC), and Chrome on the same URL (director-reported)
+- Home status code: 200, with no redirect
+- Home screen: the PREIshare app (director-reported, Chrome)
+- Host 404 or NOT_FOUND seen: no
+- Signed-out /saved: sent to the Log in page (director-reported). The status check showed 307 to `/login`, then 200 (agent-run). This is the sign-in gate working, not a 404.
+- Signed-in /saved: a saved list with More like this under each saved property (see the walkthrough below). No in-app "could not load your shortlist" error was reported.
+
+## Investor A walkthrough
+
+- Account label: test investor A
+- Saved a property from: a search result. Saved "Four-bedroom house near a top-rated elementary", and the button changed to "Saved — Remove" (director-reported).
+- /saved after save: notes record a More like this block with "Studio above a driving school · Harbor City", "Fully leased duplex near the university · College Hill" and "Vacant commercial lot zoned for retail · Prairie Bend" (director-reported). Whether the "Saved properties" title and the house's own row were seen at that moment: not observed in the notes.
+- Screenshot of a /saved row, sent later: "Secluded lakeside retreat with private dock" (Pine Hollow), with its description and a "More like this" block listing "Industrial loft above a nightclub strip · Harbor City", "Studio above a driving school · Harbor City" and "Ski-in mountain chalet with hot tub · Summit Peak" (director-reported screenshot). The screenshot does not show which account was signed in or the page title, so those are not observed.
+- More Like This: showed three similar listings, as above. No empty or error message was reported.
+- Removed one saved property: had to go back to search and find the property there to remove it. The remove button worked (director-reported). What `/saved` showed after the remove: not observed in the notes.
+
+## Investor B privacy check
+
+- Second account label: test investor B
+- Could B see A's saved property: no (director-reported: "I don't see A's listings")
+- B's /saved screen: A's listings not shown. The exact empty-state or list text: not observed.
+- How B signed in: signed out from the dashboard, then signed in as B (director-reported)
+
+## Deployment logs
+
+- Project: existing Hobby project, not a new project
+- Deployment: the Production deployment of commit `5869264` ("Merge pull request #118 from EthanJeppson/docs/saved-properties-env-names", director-reported), redeployed after the environment variables were added. The deploy check in `docs/saved-properties/production-deploy-check.md` named the earlier Production deployment of `1125563`. Later docs-only merges to `main` (#116, #117, #118) each made a newer Production deployment on the same project.
+- Log view label: Logs
+- Time window: 2026-12-01 11:59–12:05 MST, then again right after a fresh live visit (sign in as A, open /saved, refresh)
+- What the logs showed: the log view was empty both times (director-reported). No paid log add-on was turned on.
+- Secret values pasted: no
+
+## Comparison
+
+- Local checklist docs/saved-properties/verification-checklist.md: already completed; this file does not reopen it as unfinished work
+- Mismatches with that checklist: none in behaviour. The live site showed the same sign-in gate, save and remove, More like this, and two-investor separation. Its known gaps showed up live: no Remove on `/saved`, and the Saved link leaves the dashboard frame.
+- Mismatches with docs/saved-properties/demo-script.md:
+  - Remove happens from search, not from `/saved`, as the script already says.
+  - Sign out is only on the dashboard. To switch to investor B, the director had to go back to the dashboard to sign out.
+  - The first check failed with "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY" until Production environment variables were added and the site was redeployed.
+- Env name check docs/saved-properties/env-var-verification.md: corrected in this same pull request. The earlier version said all four names were present on Production; none were. No secret values are copied here.
+
+## Fail rules applied
+
+- Proof address was Preview, localhost, or a dashboard URL: no
+- A 404 was treated as success: no
+- Overall Result matches the evidence above: yes. The first check is FAIL because of the sign-in error. The second check is PASS: HTTP 200 on the stable URL, the app rendered, save, /saved, More like this and remove were seen, and B did not see A's saves. Empty Hobby logs are recorded as empty, not invented.
+
+## Out of scope
+
+- No new hosting project
+- No application code changes in this check
+- No second properties table, embedding column, or CI workflow
+- UI fixes (a Remove button on `/saved`, keeping Saved inside the dashboard frame, sign-out outside the dashboard, a menu link to Search) are left for a separate pull request
+
+## Raw notes
+
+Director's notes, as written (2026-12-01):
+
+> I've got Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. See docs/setup/supabase-env-checklist.md on https://forked-prei-share-org-repo-coral.vercel.app/login
+
+> I am in environment variable and there are none set.
+
+> added the three and redeployed, it's ready
+
+> Time window (with timezone): 11:59 - 12:05 MST
+> Home in browser: Chrome
+> signed in as A then went to search
+> Save: Saved Four-bedroom house near a top-rated elementary
+> /saved after save: showed More like this — Studio above a driving school · Harbor City; Fully leased duplex near the university · College Hill; Vacant commercial lot zoned for retail · Prairie Bend
+> Remove: Had to navigate back to search and pull it up in search to remove. remove button works.
+> Had to navigate to the dashboard to be able to sign out, signed out. Signed in as B
+> B's /saved: I don't see A's listings. Not sure where to find logs
+> Pretty sure my redeployment id is Merge pull request #118 from EthanJeppson/docs/saved-properties-env-names (commit 5869264)
+
+> No logs in vercel. […] logs still empty after a live visit
+
+Follow-up answers: home page showed the PREIshare app; signed-out /saved sent me to the Log in page; the Save button changed to "Saved — Remove"; the /saved row is in the screenshot described above.
