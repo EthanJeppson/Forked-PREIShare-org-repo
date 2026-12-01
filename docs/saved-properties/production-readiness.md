@@ -41,7 +41,7 @@ If that adapter goes missing, the build can still succeed and every route can 40
 ## Where the Saved Properties code is
 
 - Feature: the Saved Properties shortlist (see `docs/saved-properties/feature-brief.md`). Repo checks are recorded in `docs/saved-properties/verification-checklist.md`.
-- Current branch: `feature/saved-properties`.
+- Current feature branch: `feature/saved-properties`. Each step was built there first, then merged.
 - **Different from the lesson plan:** the shortlist code is already on `main`. The course checker reads `main`, so the director reviewed and merged each step through its own pull request (PRs #101–#110), each with a green `quality` check and a signed approval. The feature brief records this exception. Production deploys `main`, so it now serves that code: the `/saved` redirect above shows the route exists there.
 - That does **not** prove the shortlist works on Production. Signed-in save, list, remove and More Like This have only been checked in the repo (typecheck, tests, build), not on the live site.
 - Topic 2 therefore doesn't add a first merge. It's the review and verification pass: the demo, the human review of the finished feature, the open checklist items, and confirming everything on this same Production URL. Any further change still goes through a pull request with a green `quality` check and a human approval before it reaches `main`.
