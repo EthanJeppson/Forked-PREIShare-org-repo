@@ -49,6 +49,12 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 - What I saw (heading, button, list, or error text): nothing. There was no "More like this" button, and no "More like this" heading or list under the saved rows.
 - Result: failed
 
+### Script step 5, second try (same day, re-test with no code change)
+
+- What I did: signed in as investor-a again on http://localhost:3000 and opened Saved. No code was changed between the first try and this one.
+- What I saw: the "Saved properties" page with one saved row, "Four-bedroom house near a top-rated elementary" (Maple Ridge). Under it was the heading "More like this" and three listings: "Studio above a driving school · Harbor City", "Fully leased duplex near the university · College Hill", and "Vacant commercial lot zoned for retail · Prairie Bend".
+- Result: worked. More like this is a heading with a short list, not a button. On the first try I was looking for a button. Why I saw nothing that time is not confirmed.
+
 ### Script step 6: Remove one
 
 - What the script told me to do: go back to search and click "Saved — Remove" on one saved result, then open Saved again.
@@ -72,7 +78,7 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 
 ## Mismatches with the script
 
-- **Script step 5, More like this:** the script says a "More like this" heading with up to three similar listings (or "Looking for similar listings…" / "No similar listings yet.") appears under each saved property. I saw nothing there: no heading, no list, no message. This needs a look before the sponsor demo.
+- **Script step 5, More like this:** the script says a "More like this" heading with up to three similar listings (or "Looking for similar listings…" / "No similar listings yet.") appears under each saved property. On the first try I saw nothing there: no heading, no list, no message. On the second try, with no code change, the heading and three similar listings showed. The first-try result stays recorded as failed. Before the real demo, I will point at the heading, not look for a button, and wait for "Looking for similar listings…" to finish.
 - **Signed-out visit:** the script expects the app to send a signed-out visitor to the "Log in" page. I did not note where I landed, so this is not confirmed.
 - No other mismatches noted. Steps 2, 3, 4 and 6 were recorded only as "yes", without the on-screen words.
 
@@ -85,7 +91,7 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 
 ## What I will tell the sponsor
 
-On my own computer, from the feature branch, an investor could sign in, save two properties from search, open Saved, and remove one. A second investor could not see the first investor's saves. More like this did not show up under the saved properties, so that part is not ready to demo yet. None of this is merged or on the public site.
+On my own computer, from the feature branch, an investor could sign in, save two properties from search, open Saved, and remove one. A second investor could not see the first investor's saves. More like this did not show up on my first try. On a second try, with no code change, it showed three similar listings under a saved property, so I will rehearse that part once more before the demo. None of this is merged or on the public site.
 
 ## Honesty check
 
