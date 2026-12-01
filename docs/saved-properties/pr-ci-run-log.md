@@ -53,9 +53,10 @@ No earlier failure. The first PR CI run on pull request #115 passed, so no file 
 
 Pushing this file starts another pr-ci run. This log commit is not the feature SHA above.
 
-- Log commit SHA: the commit that adds this file, recorded below once it exists
-- Newest quality run after the log push: recorded below once it finishes
-- Newest quality result: recorded below once it finishes
+- Log commit SHA: 204b96e293a895dfffb7f0c30e2dc1406b62b51b (short 204b96e, "Record green pr-ci run for Saved Properties")
+- Newest quality run after the log push: https://github.com/EthanJeppson/Forked-PREIShare-org-repo/actions/runs/46582675007 (trigger: synchronize)
+- Newest quality result: passed (install, typecheck, build, lint and test all passed; finished 2026-12-01 05:24:26 UTC)
+- The commit that writes these three lines into this file also triggers a synchronize run. It changes only this log file, and its result shows on the pull request's Checks tab.
 
 ## What this step did not do
 
