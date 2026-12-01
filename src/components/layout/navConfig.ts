@@ -16,4 +16,5 @@ export const navConfig: ReadonlyArray<NavItem> = [
   { label: 'Portfolio', to: '/dashboard/portfolio', pageTitle: 'Portfolio' },
   { label: 'Deals', to: '/dashboard/deals', pageTitle: 'Deals' },
   { label: 'Profile', to: '/dashboard/profile', pageTitle: 'Profile' },
+  { label: 'Saved', to: '/saved', pageTitle: 'Saved' },
 ]

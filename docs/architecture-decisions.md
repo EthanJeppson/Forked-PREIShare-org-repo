@@ -24,7 +24,7 @@ Related: [`sprint3-handoff.md`](sprint3-handoff.md) (what shipped and how to dem
 
 **Consequences.**
 
-- The frame is defined once. Child pages only render their own content, so adding a page means one route file and one `nav-config.ts` entry.
+- The frame is defined once. Child pages only render their own content, so adding a page means one route file and one `navConfig.ts` entry.
 - Having both `dashboard.tsx` and `dashboard/route.tsx` produces a duplicate `/dashboard` route id. Keep only `dashboard.tsx`.
 - Route types are only as fresh as the generated file. If `npm run typecheck` complains about a new route, run `npm run build` or `npm run generate-routes` first.
 - When this decision was written nothing guarded these routes. Sprint 4 added a session check in this layout route's `beforeLoad`, so one file still guards every dashboard page.
@@ -45,7 +45,7 @@ Related: [`sprint3-handoff.md`](sprint3-handoff.md) (what shipped and how to dem
 **Consequences.**
 
 - One `h1` and one `main` per page, always in the same place.
-- A page that needs a custom title must change `nav-config.ts` or `AppShell`, not render its own heading.
+- A page that needs a custom title must change `navConfig.ts` or `AppShell`, not render its own heading.
 - Shared state for the frame lives in one file, so future work (a focus trap, a signed-in user) has one place to land.
 - `AppShell` currently knows about the whole nav. If the shell grows, the title lookup is the first thing to move.
 
@@ -57,7 +57,7 @@ Related: [`sprint3-handoff.md`](sprint3-handoff.md) (what shipped and how to dem
 
 **Decision.**
 
-- `src/components/dashboard/nav-config.ts` exports `navConfig`, the only place that defines nav `label`, `to` and `pageTitle`, in display order: Overview, Portfolio, Deals, Profile.
+- `src/components/layout/navConfig.ts` exports `navConfig`, the only place that defines nav `label`, `to` and `pageTitle`, in display order: Overview, Portfolio, Deals, Profile, Saved. (Sprint 3 kept it at `src/components/dashboard/nav-config.ts`; Sprint 7 moved it to `src/components/layout/navConfig.ts` on `feature/saved-properties` and added the Saved link to `/saved`.)
 - `Sidebar`, `MobileNav` and the title lookup all read from it.
 - Every nav link uses `activeOptions={{ exact: true }}`, so Overview is active only on `/dashboard` and the current page's link carries `aria-current="page"`.
 
