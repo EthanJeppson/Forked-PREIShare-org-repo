@@ -1,32 +1,31 @@
 # Saved Properties handoff (Sprint 7, topic 1)
 
-Who this is for: the **sponsor** (everyday words) and **topic 2** (the person who reviews, verifies and finishes delivery). Written 2026-11-30 on branch `feature/saved-properties`, from `main` at `3683401`.
+Who this is for: the **sponsor** (everyday words) and **topic 2** (the person who will open the pull request). Written 2026-11-30.
 
 Results are labelled **director-reported** (seen by the director) or **agent-run** (run by the coding agent). Anything not yet checked says **NOT RUN**.
 
 ## Sponsor story
 
-A signed-in investor can keep a private shortlist of properties they chose to save, open it at `/saved`, remove properties from it, and see a few similar listings next to each saved one ("More like this"). Other investors must never see or change that list. Hiding a button in the browser is not the protection: the database itself refuses other people's rows.
+A signed-in investor can keep a private shortlist of properties they chose to save, open it at `/saved`, and see a few similar listings next to each saved one ("More like this"). Other investors must never see or change that list. Hiding a button in the browser is not the protection: the database itself refuses other people's rows.
 
-## Where the work is (differs from the lesson plan)
+## What is on the branch (not on Production yet)
 
-- Feature branch: `feature/saved-properties`. Every step was built there first.
-- **The shortlist is already on `main`, and the Production site serves it.** The course checker reads `main`, so the director reviewed and merged each step through its own pull request, PRs #101 to #111, each with a green `quality` check and a signed written approval. The feature brief records this as a director decision.
-- On the Production URL, signed out, `/saved` sends the visitor to the login page (director-reported in a browser, and agent-run `curl` showing a 307 redirect to `/login`, both 2026-11-30).
-- **What is not known yet:** whether Save, Remove, the `/saved` list and More Like This work on the public site for a signed-in investor. They have been checked only inside the project (typecheck, tests, build). The live checks are NOT RUN.
+- Feature branch: `feature/saved-properties`. The shortlist app code lives there: Save and Remove, the `/saved` page, More Like This, and the Saved link.
+- That code is **not** on `main` and **not** on the public site. This note does not mean Save, `/saved` or More Like This are live. They reach Production only after topic 2 merges the pull request.
+- History, for the record: each step was first merged to `main` (PRs #101–#110) so the course checker could read it. On 2026-11-30 the director decided to take the app code back off `main`, so that delivery goes through topic 2. A revert pull request restored `src/` on `main`, and the code was put back on `feature/saved-properties` only.
 - More Like This reuses the existing similarity helper (`searchPropertiesByText` in `src/lib/property-search.ts`, which calls the existing `match_properties`). No second embedding column, no new match function.
-- No listings table was recreated (`property_listings`, `sample_listings`), and pgvector was not re-enabled.
+- The listings tables (`property_listings`, `sample_listings`), pgvector and `match_properties` were not recreated.
 
 ## Privacy decision
 
 - **Plain version:** each investor's shortlist is locked to their own account inside the database. Even if someone skips the website and asks the database directly, they only ever get their own saved properties back.
 - **Technical name:** Row Level Security on `public.saved_properties`. Four policies (select, insert, update, delete) all require `user_id = auth.uid()`, the signed-in user's id. Signed-out visitors (`anon`) have no access at all. See `docs/saved-properties/data-model.md`.
-- The app adds two more layers on top. The server reads who you are from your sign-in, never from the browser, and it refuses to remove a row that isn't yours (`savedRowBelongsToUser`, covered by `src/server/saved-properties.test.ts`). Hiding the Save button would protect nothing, because the server and the database can be called without it.
-- The migration was applied to the existing **PREIshare** Supabase project by the director on 2026-11-30, after reviewing it, and all three read-only checks passed (director-reported). No new Supabase project was created.
+- The code on the branch adds two more layers on top. The server reads who you are from your sign-in, never from the browser, and it refuses to remove a row that isn't yours (`savedRowBelongsToUser`, covered by `src/server/saved-properties.test.ts`). Hiding the Save button would protect nothing, because the server and the database can be called without it.
+- The table and its rules were applied to the existing **PREIshare** Supabase project by the director on 2026-11-30, after reviewing them, and all three read-only checks passed (director-reported). The migration file `supabase/migrations/20260415000000_saved_properties.sql` and the docs stay on `main`. No new Supabase project was created.
 
 ## Files this topic added or changed
 
-From `git diff --name-status 8ee4173 origin/main` (agent-run). Every path below exists on `main`.
+These are on `feature/saved-properties`. The four `docs/saved-properties/` notes, this handoff and the migration file are also on `main`.
 
 Added:
 
@@ -46,7 +45,7 @@ Changed:
 - `src/lib/supabase/types.ts`: describes `saved_properties` and `sample_listings` to the database client
 - `src/routes/search.tsx`: shows `SearchResults` and loads which results are already saved
 - `src/routeTree.gen.ts`: regenerated by `npm run build` for `/saved` (never hand-edited)
-- `src/components/layout/navConfig.ts`: moved from `src/components/dashboard/nav-config.ts`, with a **Saved** link added. Its importers `AppShell.tsx`, `Sidebar.tsx` and `MobileNav.tsx` were updated.
+- `src/components/layout/navConfig.ts`: moved from `src/components/dashboard/nav-config.ts`, with a **Saved** link added. Its importers (`AppShell.tsx`, `Sidebar.tsx` and `MobileNav.tsx` in `src/components/dashboard/`) were updated.
 - `src/lib/auth/session.ts`: one import now ends in `.ts`, so the test runner can load it
 
 Not changed:
@@ -56,13 +55,12 @@ Not changed:
 
 ## What topic 2 must do (in this order)
 
-Because the code is already merged, topic 2 doesn't make a first merge. It reviews and proves the finished feature, and any fix it needs follows the same path:
-
-1. Open a pull request from `feature/saved-properties` for any remaining change, such as a fix found during review or the open items below. Do not merge from this note.
+1. Open a pull request from `feature/saved-properties` into `main`. Do not merge from this note.
 2. Wait until the existing `quality` check from `.github/workflows/pr-ci.yml` is green. Do not add a second workflow.
-3. Get a human review using `docs/ci/human-judgment-checklist.md`, `docs/ci/ai-pr-review-prompts.md` and `docs/ci/branch-protection-checklist.md`. For the finished feature as a whole, also walk through `docs/saved-properties/verification-checklist.md`.
+3. Get a human review using `docs/ci/human-judgment-checklist.md`, `docs/ci/ai-pr-review-prompts.md` and `docs/ci/branch-protection-checklist.md`, and walk through `docs/saved-properties/verification-checklist.md`.
 4. Merge only after both the green check and the signed human approval.
 5. On the same Production URL, `https://forked-prei-share-org-repo-coral.vercel.app/` (the one Vercel Hobby project: see `docs/vercel-hobby-setup.md` and `docs/saved-properties/production-readiness.md`), check:
+   - that signed-out `/saved` goes to login
    - Save and Remove on `/search`
    - the signed-in `/saved` list
    - More Like This
@@ -71,9 +69,9 @@ Because the code is already merged, topic 2 doesn't make a first merge. It revie
 
 ## Open risks a sponsor can read
 
-- **Not yet proven on the public site.** The pages are live, but nobody has yet signed in on the public site and saved, removed or opened the shortlist. Until that check is done, treat the feature as unconfirmed there.
+- **The public site will not show this feature until topic 2 merges.** Until then, investors cannot save properties or open a shortlist on the live site.
 - **Two investors must never see each other's saves.** The database rule enforces that, not a hidden button. A real test with two separate accounts has not been run yet.
-- **The live site's settings may be incomplete.** The website needs its database address and search settings stored in the hosting dashboard. Whether they are all set for the public site hasn't been checked, so Save or "More like this" could fail there even though the code is right. Those values stay in the host dashboard, never in this file or in git.
+- **The live site's settings may be incomplete.** The website needs its database address and search settings stored in the hosting dashboard. If they are missing on the public site, Save or "More like this" could fail after the merge even though the code is right. Topic 2 confirms this with whoever manages the hosting and Supabase. Those values stay in the host dashboard, never in this file or in git.
 - **Similar listings depend on demo data.** "More like this" and Save only work for the demo listings that search uses. If that demo data is empty on the live database, there is nothing to save or compare.
 - **No Remove button on the shortlist page yet.** Investors can remove a property from search results, but not from `/saved` itself. Also, the Saved link sits in the dashboard menu, and opening it leaves the dashboard frame.
 

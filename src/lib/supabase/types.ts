@@ -53,37 +53,6 @@ type PropertyListingUpdate = Partial<
   Omit<PropertyListingRow, 'id' | 'owner_id' | 'created_at' | 'updated_at'>
 >
 
-// Mirrors supabase/migrations/20250315000000_enable_pgvector_properties.sql, but
-// only the columns the app reads. embedding and embedding_model are left out on
-// purpose: rows and embeddings are written outside the app, and search reads them
-// through match_properties. Signed-in users may only select (no insert/update).
-type SampleListingRow = {
-  id: string
-  title: string
-  description: string
-  city: string | null
-  asking_price: number | null
-  created_at: string
-}
-
-// Mirrors supabase/migrations/20260415000000_saved_properties.sql and
-// docs/saved-properties/data-model.md. Change all three together.
-type SavedPropertyDbRow = {
-  id: string
-  user_id: string
-  property_id: string
-  created_at: string
-}
-
-// id and created_at have database defaults. user_id must be the session user
-// (RLS WITH CHECK refuses anything else).
-type SavedPropertyDbInsert = {
-  id?: string
-  user_id: string
-  property_id: string
-  created_at?: string
-}
-
 export type Database = {
   public: {
     Tables: {
@@ -92,28 +61,6 @@ export type Database = {
         Insert: PropertyListingInsert
         Update: PropertyListingUpdate
         Relationships: []
-      }
-      sample_listings: {
-        Row: SampleListingRow
-        Insert: { [_ in never]: never }
-        Update: { [_ in never]: never }
-        Relationships: []
-      }
-      saved_properties: {
-        Row: SavedPropertyDbRow
-        Insert: SavedPropertyDbInsert
-        // The app never changes a saved row; it saves or removes it.
-        Update: { [_ in never]: never }
-        Relationships: [
-          {
-            // Postgres's default name for the property_id foreign key.
-            foreignKeyName: 'saved_properties_property_id_fkey'
-            columns: ['property_id']
-            isOneToOne: false
-            referencedRelation: 'sample_listings'
-            referencedColumns: ['id']
-          },
-        ]
       }
     }
     Views: { [_ in never]: never }

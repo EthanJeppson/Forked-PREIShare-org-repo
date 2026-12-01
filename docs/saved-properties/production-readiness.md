@@ -16,7 +16,7 @@ Related: [feature-brief.md](feature-brief.md), [verification-checklist.md](verif
 
 - Production URL: `https://forked-prei-share-org-repo-coral.vercel.app/` (copied from `docs/vercel-hobby-setup.md`).
 - Use only this URL for proof and later checks. Not localhost, not the Vercel dashboard, and not a Preview URL (one with a branch name, `-git-`, or a long hash in the host).
-- What the Production URL returned on 2026-11-30:
+- What the Production URL returned on 2026-11-30, **before** the shortlist app code was reverted from `main` (see "Where the Saved Properties code is" below):
 
 | Path | Director-reported (browser) | Agent-run (`curl`, status only, signed out) |
 | --- | --- | --- |
@@ -41,10 +41,10 @@ If that adapter goes missing, the build can still succeed and every route can 40
 ## Where the Saved Properties code is
 
 - Feature: the Saved Properties shortlist (see `docs/saved-properties/feature-brief.md`). Repo checks are recorded in `docs/saved-properties/verification-checklist.md`.
-- Current feature branch: `feature/saved-properties`. Each step was built there first, then merged.
-- **Different from the lesson plan:** the shortlist code is already on `main`. The course checker reads `main`, so the director reviewed and merged each step through its own pull request (PRs #101–#110), each with a green `quality` check and a signed approval. The feature brief records this exception. Production deploys `main`, so it now serves that code: the `/saved` redirect above shows the route exists there.
-- That does **not** prove the shortlist works on Production. Signed-in save, list, remove and More Like This have only been checked in the repo (typecheck, tests, build), not on the live site.
-- Topic 2 therefore doesn't add a first merge. It's the review and verification pass: the demo, the human review of the finished feature, the open checklist items, and confirming everything on this same Production URL. Any further change still goes through a pull request with a green `quality` check and a human approval before it reaches `main`.
+- Current feature branch: `feature/saved-properties`. The shortlist app code (Save and Remove, `/saved`, More Like This, the Saved nav link) lives there and is **not** on `main`.
+- History: each step was first merged to `main` (PRs #101–#110) so the course checker could read it. On 2026-11-30 the director decided to take the app code back off `main`, so that the feature reaches Production only through topic 2's pull request. A revert pull request restored `src/` on `main` to its state before the shortlist. The migration file and these docs stay on `main`, and the `saved_properties` table stays applied in the PREIshare database, unused until the app code returns.
+- So `/saved` is **not live** on Production. Once Vercel deploys that revert, `/saved` should show the app's Not Found page again. That's expected, not a hosting failure. Whether Vercel has deployed the revert is NOT RUN until checked.
+- Topic 2 opens the pull request from `feature/saved-properties`, waits for a green `quality` check (`pr-ci`) and a human review, merges, and only then checks the shortlist on this same Production URL. Until then, a healthy Production URL does not mean `/saved` is live.
 
 ## Secrets stay out of git
 

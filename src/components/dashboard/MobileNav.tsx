@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
-import type { NavItem } from '../layout/navConfig'
+import type { NavItem } from './nav-config'
 
 /** id of the open panel; the Header menu button points at it with aria-controls. */
 export const MOBILE_NAV_ID = 'dashboard-mobile-nav'

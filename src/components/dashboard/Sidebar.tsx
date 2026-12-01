@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { NavItem } from '../layout/navConfig'
+import type { NavItem } from './nav-config'
 
 export type SidebarProps = {
   /** Links to show, from navConfig. */
