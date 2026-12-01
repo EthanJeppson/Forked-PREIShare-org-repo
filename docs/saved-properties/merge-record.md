@@ -48,7 +48,7 @@ Writing this file does not turn a rule on. A rule that did not save is not enfor
 - Merge commit id GitHub showed after merge: 1125563dd0565629493ade00f0b060a2e811d1b2
 - If squash or rebase created a different id than the commit pr-ci checked, both ids: not squash or rebase. The merge commit 1125563 has two parents: 1fcb661 (the previous `main`) and 9fc93b9 (the commit pr-ci checked). 9fc93b9 itself is now in `main`'s history unchanged.
 - Date and time merged: 2026-12-01 07:04:09 UTC
-- How this receipt reached the repo: follow-up docs pull request from branch `docs/saved-properties-merge-record`, cut from the updated `main`. It was not pushed directly to `main`. The feature merged in the Saved Properties pull request #115. This receipt arrived in the follow-up pull request, which is not a second feature.
+- How this receipt reached the repo: follow-up docs pull request #116 (https://github.com/EthanJeppson/Forked-PREIShare-org-repo/pull/116) from branch `docs/saved-properties-merge-record`, cut from the updated `main`. It was not pushed directly to `main`. The feature merged in the Saved Properties pull request #115. This receipt arrived in the follow-up pull request, which is not a second feature.
 
 The Saved Properties feature code itself first reached `main` through pull request #114 on 2026-11-30. Pull request #115 carried the delivery documents (rehearsal fix, pull request description, pr-ci run log, human review record).
 
