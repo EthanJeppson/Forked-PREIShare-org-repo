@@ -6,7 +6,8 @@ This document is the proposal to merge the branch `feature/saved-properties` int
 It is not a second copy of the PREIshare app, not a new repository, and not a new hosting project.
 It does not replace `docs/onboarding/pr-description.md`. That Sprint 1 file stays as it is.
 
-Status, stated truthfully: this branch was already merged into `main` through pull request #114 on 2026-11-30, before this file was written. This file records the proposal text after the fact. It does not open, approve or merge anything. **Not verified on the Production URL**: the Production check in `docs/saved-properties/delivery-plan.md` (stage 6) has not been run.
+Status: this proposal is not opened yet. Not merged. **Not verified on the Production URL**: the Production check in `docs/saved-properties/delivery-plan.md` (stage 6) has not been run.
+Opening the pull request is the next step. Merging waits until the existing checks are green and a human has reviewed. This file does not open, approve or merge anything.
 
 The order this proposal follows is in `docs/saved-properties/delivery-plan.md`: sponsor demo, one pull request, the existing `quality` check green, human review, merge, then the same Production URL.
 
@@ -96,7 +97,6 @@ GitHub shows them as one check named `quality`. A green check means those automa
 | Rehearsal result above | `docs/saved-properties/demo-rehearsal.md` | yes, copied, including the first-try miss and the "not observed" steps |
 | Required checks are install, typecheck, build, lint, test in job `quality` | `.github/workflows/pr-ci.yml` | yes |
 | AI may advise only | `docs/ci/ai-pr-review-prompts.md` | yes |
-| Already merged through #114 | git history of `main` (merge commit for #114) | yes. Not a Production claim. |
 | Works on the Production URL | none | not in branch. Not verified. |
 
 ## Out of scope
