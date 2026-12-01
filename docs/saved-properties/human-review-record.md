@@ -20,7 +20,7 @@ This file is the human gate for the open Saved Properties pull request. It does 
 - Maintainer: Ethan Jeppson
 - AI assistant: advisor only. Cannot approve. Cannot merge. Cannot declare PREIshare safe.
 - Reviewer and maintainer are the same person: yes. Ethan Jeppson reviews and merges, as written in `docs/ci/pr-approval-roles.md`.
-- Privacy is touched, so the author is not the only human on the privacy outcome: no second human yet, so privacy is marked needs-info.
+- Privacy is touched, so the author is not the only human on the privacy outcome: yes. Alyssa Jeppson, a coworker and a different person from the author, checked privacy on 2026-12-01.
 
 ## AI suggested — not a decision
 
@@ -90,11 +90,12 @@ Marked by: Ethan Jeppson. Exactly one outcome per section: pass, fail, or needs-
 
 ### Privacy
 
-- Outcome: needs-info
+- Outcome: pass (changed from needs-info on 2026-12-01, after a second human checked)
 - Human statement: another investor must not see this shortlist
 - What I opened: the `saved_properties` migration (`supabase/migrations/20260415000000_saved_properties.sql`), the `/saved` route (`src/routes/saved.tsx`) and `src/server/saved-properties.ts`
 - Who may see a row: the signed-in investor who owns it, not a different investor
-- Second human who checked this: none yet. Privacy stays needs-info until a second named person (the instructor or the sponsor) checks it.
+- Second human who checked this: Alyssa Jeppson (coworker), on 2026-12-01. Her outcome: pass. What she checked, as reported by Ethan Jeppson: everything Ethan had, meaning the PR #115 Files changed tab, `src/routes/saved.tsx`, `src/server/saved-properties.ts`, the `saved_properties` migration, the feature brief, and the two-account rehearsal in `docs/saved-properties/demo-rehearsal.md`.
+- First marked needs-info by Ethan Jeppson on 2026-11-30, because no second human had checked it then.
 - AI "looks fine" used as evidence: no
 
 ### Product intent
@@ -111,6 +112,7 @@ Marked by: Ethan Jeppson. Exactly one outcome per section: pass, fail, or needs-
 
 ## Gate result
 
-- Any section fail or needs-info: yes (privacy is needs-info)
-- Ready for the later merge step: no. pr-ci is green, but privacy needs a second named human before merge.
+- Any section fail or needs-info: no (sign-in pass, money pass, privacy pass, product intent pass)
+- Ready for the later merge step: yes. pr-ci is green (see `docs/saved-properties/pr-ci-run-log.md`), every section is pass, and a second human, Alyssa Jeppson, checked privacy. Updated 2026-12-01. On 2026-11-30 this said "no", because privacy was needs-info.
+- Review complete: yes, on 2026-12-01. Reviewer: Ethan Jeppson. Second privacy reviewer: Alyssa Jeppson.
 - Merge clicked in this step: no
