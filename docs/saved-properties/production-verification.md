@@ -106,3 +106,18 @@ Director's notes, as written (2026-12-01):
 > No logs in vercel. […] logs still empty after a live visit
 
 Follow-up answers: home page showed the PREIshare app; signed-out /saved sent me to the Log in page; the Save button changed to "Saved — Remove"; the /saved row is in the screenshot described above.
+
+## Follow-up check: UI gaps closed (pull request #121)
+
+Added 2026-12-01. The sections above are unchanged and still describe the first two checks.
+
+- Change: pull request #121 (`feature/saved-ui-gaps`), merged into `main` at 2026-12-01 19:58 UTC as merge commit `50bdc04`, after the `quality` check passed. Reviewed and merged by Ethan Jeppson.
+- URL used: https://forked-prei-share-org-repo-coral.vercel.app/ (the same stable Production URL, not a Preview URL or localhost)
+- Home status code: 200 (agent-run `curl`, about 20:01 UTC)
+- Result: PASS (director-reported). All four post-merge checks in the pull request passed:
+  - Signed in as investor A, the menu shows Search and Saved, and both pages keep the dashboard sidebar.
+  - On `/saved`, a row shows "Saved — Remove". After clicking it and reloading, the row is gone.
+  - Sign out from `/saved` lands on `/login`. Signed in as investor B, A's saves are not shown.
+  - At mobile width, the Menu button opens the panel with Search and Saved.
+- Exact check time and screenshots: not recorded.
+- This closes the four UI gaps listed under "Out of scope" above. The direct database privacy test in `docs/saved-properties/verification-checklist.md` (section 2) is still not run.

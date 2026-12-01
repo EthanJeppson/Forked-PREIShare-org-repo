@@ -70,3 +70,4 @@ The only Save/Remove control is `src/components/listings/SavePropertyButton.tsx`
 - Nothing in CI runs against Supabase.
 - On `/saved` there is no Remove button yet, and clicking Saved in the dashboard sidebar leaves the dashboard frame.
   - Update: addressed on branch `feature/saved-ui-gaps` (Remove on `/saved`, `/saved` and `/search` inside the dashboard frame with Sign out, Search in the menu). Still open until checked on the Production URL.
+  - Update (2026-12-01): merged as pull request #121 and checked on the Production URL (director-reported PASS). See `production-verification.md`, "Follow-up check".
