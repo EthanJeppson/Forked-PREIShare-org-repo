@@ -19,28 +19,28 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 - What the script told me to do: try `/saved` while signed out, land on the "Log in" page, then sign in as Investor A.
 - What I did: signed in as investor-a.
 - What I saw (heading, button, list, or error text): not noted. My note only says I signed in.
-- Result: worked (signed in). The signed-out redirect to the login page at the start of this step: not observed.
+- Result: not observed. My notes do not record the words on screen after signing in. The signed-out redirect to the login page at the start of this step: not observed.
 
 ### Script step 2: Save a property from a result card
 
 - What the script told me to do: search, then click Save on the first result card.
 - What I did: saved a property from a search result card.
 - What I saw (heading, button, list, or error text): not noted beyond "yes". I did not write down the button text.
-- Result: worked
+- Result: not observed. My notes only say "yes"; they do not record the button words I saw.
 
 ### Script step 3: Same control on another result
 
 - What the script told me to do: click Save on a second result card.
 - What I did: saved a second result with the same control.
 - What I saw (heading, button, list, or error text): not noted beyond "yes".
-- Result: worked
+- Result: not observed. My notes only say "yes"; they do not record the button words I saw.
 
 ### Script step 4: Open Saved
 
 - What the script told me to do: click Saved in the dashboard menu and see the "Saved properties" page with my saved properties.
 - What I did: opened Saved.
 - What I saw (heading, button, list, or error text): not noted beyond "yes". I did not write down the heading or how many rows.
-- Result: worked
+- Result: not observed on the first pass. My notes only say "yes". On the second try (step 5 below) I saw the heading "Saved properties" and one saved row, "Four-bedroom house near a top-rated elementary".
 
 ### Script step 5: Open More like this
 
@@ -60,7 +60,7 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 - What the script told me to do: go back to search and click "Saved — Remove" on one saved result, then open Saved again.
 - What I did: removed one saved property.
 - What I saw (heading, button, list, or error text): not noted beyond "yes". I did not write down the button text or what Saved showed afterwards.
-- Result: worked
+- Result: not observed. My notes only say "yes"; they do not record the button words or what Saved showed afterwards.
 
 ### Script step 7: Second investor cannot see the first shortlist
 
@@ -80,7 +80,7 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 
 - **Script step 5, More like this:** the script says a "More like this" heading with up to three similar listings (or "Looking for similar listings…" / "No similar listings yet.") appears under each saved property. On the first try I saw nothing there: no heading, no list, no message. On the second try, with no code change, the heading and three similar listings showed. The first-try result stays recorded as failed. Before the real demo, I will point at the heading, not look for a button, and wait for "Looking for similar listings…" to finish.
 - **Signed-out visit:** the script expects the app to send a signed-out visitor to the "Log in" page. I did not note where I landed, so this is not confirmed.
-- No other mismatches noted. Steps 2, 3, 4 and 6 were recorded only as "yes", without the on-screen words.
+- No other mismatches noted. Steps 1, 2, 3, 4 and 6 are marked "not observed", because my notes do not record the words on screen for them. I will write those words down on the next rehearsal.
 
 ## Privacy note
 
@@ -91,7 +91,7 @@ Written from my own rough notes, taken while I clicked. Where my notes don't say
 
 ## What I will tell the sponsor
 
-On my own computer, from the feature branch, an investor could sign in, save two properties from search, open Saved, and remove one. A second investor could not see the first investor's saves. More like this did not show up on my first try. On a second try, with no code change, it showed three similar listings under a saved property, so I will rehearse that part once more before the demo. None of this is merged or on the public site.
+On my own computer, from the feature branch, I went through signing in, saving two properties from search, opening Saved and removing one, but I did not write down what the screen said for those steps, so I am not calling them confirmed yet. On a second look, Saved showed my saved property. A second investor could not see the first investor's saves. More like this did not show up on my first try. On a second try, with no code change, it showed three similar listings under a saved property, so I will rehearse that part once more before the demo. None of this is merged or on the public site.
 
 ## Honesty check
 
