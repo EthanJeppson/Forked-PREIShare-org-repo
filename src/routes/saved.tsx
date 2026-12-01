@@ -75,6 +75,8 @@ function SavedContent() {
   }
 
   const { items } = result
+  // So a similar listing that is already on the list opens with "Saved — Remove".
+  const savedPropertyIds = new Set(items.map((item) => item.property_id))
 
   return (
     <div className="grid gap-6">
@@ -108,7 +110,7 @@ function SavedContent() {
               </div>
               {/* Same button as on /search. A removed row stays until the next load, so Save can undo it. */}
               <SavePropertyButton propertyId={item.property_id} initiallySaved />
-              <MoreLikeThis saved={item} />
+              <MoreLikeThis saved={item} savedPropertyIds={savedPropertyIds} />
             </li>
           ))}
         </ul>
