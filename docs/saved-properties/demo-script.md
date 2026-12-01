@@ -40,6 +40,8 @@ These come from reading the files. Say them plainly if they come up.
 - **There is no Remove button on the Saved page yet.** Remove is the same button on the search results. It reads "Saved — Remove" once a property is saved. So we open More like this first, then go back to search to remove one.
 - **The Saved link is in the dashboard menu.** Opening it leaves the dashboard frame and shows the Saved page on its own.
 
+> **Update (branch `feature/saved-ui-gaps`, not yet on Production):** the two gaps above are being closed. `/saved` gets the same Save / "Saved — Remove" button on each row, `/saved` and `/search` open inside the dashboard frame with **Sign out** at the top, and the menu gains a **Search** link. The page title moves into the dashboard header ("Saved properties"). The script above stays as it was rehearsed; follow the new clicks only after the change is checked on the Production URL.
+
 ## Click map
 
 Every beat below appears in this table. Every path is a file that already exists on this branch.

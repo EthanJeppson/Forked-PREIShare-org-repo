@@ -1,4 +1,7 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
+import { AppShell } from '../components/dashboard/AppShell'
+import { SessionBar } from '../components/dashboard/SessionBar'
+import { SavePropertyButton } from '../components/listings/SavePropertyButton'
 import { MoreLikeThis } from '../components/saved/MoreLikeThis'
 import { getUser } from '../lib/auth/session'
 import { listSavedProperties } from '../server/saved-properties'
@@ -31,27 +34,32 @@ const actionLinkClass =
 const alertClass =
   'm-0 rounded-lg border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-2 text-sm font-semibold text-[var(--sea-ink)]'
 
-function SavedHeader() {
+// The page title ("Saved properties") is the AppShell header's h1, from navConfig.
+function SavedIntro() {
   return (
-    <section className="island-shell grid gap-3 rounded-2xl p-6 sm:p-8">
-      <p className="island-kicker m-0">Your shortlist</p>
-      <h1 className="display-title m-0 text-3xl font-bold text-[var(--sea-ink)] sm:text-4xl">
-        Saved properties
-      </h1>
-      <p className="m-0 max-w-3xl text-base leading-7 text-[var(--sea-ink-soft)]">
-        Only you can see this list.
-      </p>
-    </section>
+    <p className="m-0 max-w-prose text-base text-[var(--sea-ink-soft)]">
+      Your shortlist. Only you can see this list.
+    </p>
   )
 }
 
 function SavedPage() {
+  const { user } = Route.useRouteContext()
+  return (
+    <AppShell>
+      <SessionBar user={user} />
+      <SavedContent />
+    </AppShell>
+  )
+}
+
+function SavedContent() {
   const result = Route.useLoaderData()
 
   if (!result.ok) {
     return (
-      <main className="page-wrap grid gap-6 px-4 py-12">
-        <SavedHeader />
+      <div className="grid gap-6">
+        <SavedIntro />
         <p role="alert" className={alertClass}>
           {result.code === 'unauthenticated'
             ? 'Sign in to see your saved properties.'
@@ -62,15 +70,15 @@ function SavedPage() {
             Sign in
           </Link>
         ) : null}
-      </main>
+      </div>
     )
   }
 
   const { items } = result
 
   return (
-    <main className="page-wrap grid gap-6 px-4 py-12">
-      <SavedHeader />
+    <div className="grid gap-6">
+      <SavedIntro />
 
       {items.length === 0 ? (
         <section className="island-shell grid gap-3 rounded-2xl p-4 sm:p-5">
@@ -98,23 +106,27 @@ function SavedPage() {
                     : item.listing.description}
                 </p>
               </div>
+              {/* Same button as on /search. A removed row stays until the next load, so Save can undo it. */}
+              <SavePropertyButton propertyId={item.property_id} initiallySaved />
               <MoreLikeThis saved={item} />
             </li>
           ))}
         </ul>
       )}
-    </main>
+    </div>
   )
 }
 
 /** Thrown loader errors (for example the server is unreachable). Never shows the error itself. */
 function SavedLoadError() {
   return (
-    <main className="page-wrap grid gap-6 px-4 py-12">
-      <SavedHeader />
-      <p role="alert" className={alertClass}>
-        We could not load your shortlist. Please try again.
-      </p>
-    </main>
+    <AppShell>
+      <div className="grid gap-6">
+        <SavedIntro />
+        <p role="alert" className={alertClass}>
+          We could not load your shortlist. Please try again.
+        </p>
+      </div>
+    </AppShell>
   )
 }

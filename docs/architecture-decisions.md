@@ -57,7 +57,7 @@ Related: [`sprint3-handoff.md`](sprint3-handoff.md) (what shipped and how to dem
 
 **Decision.**
 
-- `src/components/layout/navConfig.ts` exports `navConfig`, the only place that defines nav `label`, `to` and `pageTitle`, in display order: Overview, Portfolio, Deals, Profile, Saved. (Sprint 3 kept it at `src/components/dashboard/nav-config.ts`; Sprint 7 moved it to `src/components/layout/navConfig.ts` on `feature/saved-properties` and added the Saved link to `/saved`.)
+- `src/components/layout/navConfig.ts` exports `navConfig`, the only place that defines nav `label`, `to` and `pageTitle`, in display order: Overview, Portfolio, Deals, Profile, Saved. (Sprint 3 kept it at `src/components/dashboard/nav-config.ts`; Sprint 7 moved it to `src/components/layout/navConfig.ts` on `feature/saved-properties` and added the Saved link to `/saved`. A later change added Search (`/search`) before Saved, set Saved's page title to "Saved properties", and rendered `/search` and `/saved` inside `AppShell` with the shared `SessionBar` (signed-in line and Sign out), keeping their URLs.)
 - `Sidebar`, `MobileNav` and the title lookup all read from it.
 - Every nav link uses `activeOptions={{ exact: true }}`, so Overview is active only on `/dashboard` and the current page's link carries `aria-current="page"`.
 

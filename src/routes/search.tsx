@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
+import { AppShell } from '../components/dashboard/AppShell'
+import { SessionBar } from '../components/dashboard/SessionBar'
 import { SearchResults } from '../components/search/SearchResults'
 import { getUser } from '../lib/auth/session'
 import type { PropertyMatch } from '../lib/property-search'
@@ -47,6 +49,7 @@ const alertClass =
   'm-0 rounded-lg border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-2 text-sm font-semibold text-[var(--sea-ink)]'
 
 function SearchPage() {
+  const { user } = Route.useRouteContext()
   const { savedPropertyIds } = Route.useLoaderData()
   const savedIds = useMemo(() => new Set(savedPropertyIds), [savedPropertyIds])
   const [query, setQuery] = useState('')
@@ -98,92 +101,96 @@ function SearchPage() {
   const loading = state.status === 'loading'
 
   return (
-    <main className="page-wrap grid gap-6 px-4 py-12">
-      <section className="island-shell grid gap-4 rounded-2xl p-6 sm:p-8">
-        <p className="island-kicker m-0">Sample listings</p>
-        <h1 className="display-title m-0 text-3xl font-bold text-[var(--sea-ink)] sm:text-4xl">
-          Search by what you mean
-        </h1>
-        <p className="m-0 max-w-3xl text-base leading-7 text-[var(--sea-ink-soft)]">
-          Describe the place you want in everyday words. We match listings by meaning, so a
-          “quiet cabin near water” can find a secluded shoreline retreat even if it never says
-          “cabin.” Results come from made-up demo listings, not sponsors’ properties.
-        </p>
-
-        <form onSubmit={onSubmit} className="grid gap-3" noValidate>
-          <label htmlFor="search-query" className="text-sm font-semibold text-[var(--sea-ink)]">
-            What are you looking for?
-          </label>
-          <div className="flex flex-wrap gap-3">
-            <input
-              id="search-query"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={EXAMPLE_QUERIES[0]}
-              maxLength={500}
-              className={`${inputClass} min-w-0 flex-1`}
-            />
-            <button type="submit" disabled={loading} className={buttonClass}>
-              {loading ? 'Searching…' : 'Search'}
-            </button>
-          </div>
-        </form>
-
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--sea-ink-soft)]">
-          <span>Try:</span>
-          {EXAMPLE_QUERIES.map((example) => (
-            <button
-              key={example}
-              type="button"
-              disabled={loading}
-              onClick={() => tryExample(example)}
-              className="rounded-full border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-1 text-[var(--sea-ink)] disabled:opacity-60"
-            >
-              {example}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="results-heading" aria-live="polite" className="grid gap-4">
-        <h2 id="results-heading" className="m-0 text-xl font-semibold text-[var(--sea-ink)]">
-          Results
-        </h2>
-
-        {state.status === 'idle' ? (
-          <p className="m-0 text-sm text-[var(--sea-ink-soft)]">Run a search to see ranked listings.</p>
-        ) : null}
-
-        {state.status === 'loading' ? (
-          <p role="status" className="m-0 text-sm text-[var(--sea-ink-soft)]">
-            Searching listings…
+    // The page title ("Search") is the AppShell header's h1, from navConfig.
+    <AppShell>
+      <SessionBar user={user} />
+      <div className="grid gap-6">
+        <section className="island-shell grid gap-4 rounded-2xl p-6 sm:p-8">
+          <p className="island-kicker m-0">Sample listings</p>
+          <h2 className="display-title m-0 text-2xl font-bold text-[var(--sea-ink)] sm:text-3xl">
+            Search by what you mean
+          </h2>
+          <p className="m-0 max-w-3xl text-base leading-7 text-[var(--sea-ink-soft)]">
+            Describe the place you want in everyday words. We match listings by meaning, so a
+            “quiet cabin near water” can find a secluded shoreline retreat even if it never says
+            “cabin.” Results come from made-up demo listings, not sponsors’ properties.
           </p>
-        ) : null}
 
-        {state.status === 'error' ? (
-          <div className="grid gap-3">
-            <p role="alert" className={alertClass}>
-              {state.message}
+          <form onSubmit={onSubmit} className="grid gap-3" noValidate>
+            <label htmlFor="search-query" className="text-sm font-semibold text-[var(--sea-ink)]">
+              What are you looking for?
+            </label>
+            <div className="flex flex-wrap gap-3">
+              <input
+                id="search-query"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={EXAMPLE_QUERIES[0]}
+                maxLength={500}
+                className={`${inputClass} min-w-0 flex-1`}
+              />
+              <button type="submit" disabled={loading} className={buttonClass}>
+                {loading ? 'Searching…' : 'Search'}
+              </button>
+            </div>
+          </form>
+
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--sea-ink-soft)]">
+            <span>Try:</span>
+            {EXAMPLE_QUERIES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                disabled={loading}
+                onClick={() => tryExample(example)}
+                className="rounded-full border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-1 text-[var(--sea-ink)] disabled:opacity-60"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="results-heading" aria-live="polite" className="grid gap-4">
+          <h2 id="results-heading" className="m-0 text-xl font-semibold text-[var(--sea-ink)]">
+            Results
+          </h2>
+
+          {state.status === 'idle' ? (
+            <p className="m-0 text-sm text-[var(--sea-ink-soft)]">Run a search to see ranked listings.</p>
+          ) : null}
+
+          {state.status === 'loading' ? (
+            <p role="status" className="m-0 text-sm text-[var(--sea-ink-soft)]">
+              Searching listings…
             </p>
-            {state.signIn ? (
-              <Link to="/login" className={`${buttonClass} justify-self-start no-underline`}>
-                Sign in
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
+          ) : null}
 
-        {state.status === 'done' && state.results.length === 0 ? (
-          <p role="status" className={alertClass}>
-            No listings matched “{state.query}”. Try describing the place differently.
-          </p>
-        ) : null}
+          {state.status === 'error' ? (
+            <div className="grid gap-3">
+              <p role="alert" className={alertClass}>
+                {state.message}
+              </p>
+              {state.signIn ? (
+                <Link to="/login" className={`${buttonClass} justify-self-start no-underline`}>
+                  Sign in
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
 
-        {state.status === 'done' && state.results.length > 0 ? (
-          <SearchResults query={state.query} results={state.results} savedPropertyIds={savedIds} />
-        ) : null}
-      </section>
-    </main>
+          {state.status === 'done' && state.results.length === 0 ? (
+            <p role="status" className={alertClass}>
+              No listings matched “{state.query}”. Try describing the place differently.
+            </p>
+          ) : null}
+
+          {state.status === 'done' && state.results.length > 0 ? (
+            <SearchResults query={state.query} results={state.results} savedPropertyIds={savedIds} />
+          ) : null}
+        </section>
+      </div>
+    </AppShell>
   )
 }
