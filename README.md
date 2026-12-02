@@ -1,79 +1,141 @@
-# PREIshare Investor Dashboard Shell
+# PREIshare
 
-This is the PREIshare investor dashboard shell (Sprint 3): a TanStack Start app written in TypeScript with React and Tailwind CSS. It has four dashboard pages at `/dashboard`, `/dashboard/portfolio`, `/dashboard/deals` and `/dashboard/profile`, plus the starter pages `/` and `/about`. **Everything on the dashboard is mock data.** There is no sign-in, no database and no payments yet.
+PREIshare is a real-estate intelligence app. It turns property facts into a picture an investor can use to decide what to do next with a building, a neighborhood or a deal.
 
-New here? Read [`docs/sprint3-handoff.md`](docs/sprint3-handoff.md) first (what shipped, a demo script, known limits), then [`docs/architecture-decisions.md`](docs/architecture-decisions.md) (why it is built this way).
+**Live app:** https://forked-prei-share-org-repo-coral.vercel.app/ (the Vercel Hobby Production deployment of `main`)
 
-## What you need first
+Built over seven sprints with TanStack Start, React, TypeScript, Supabase (Postgres with Row Level Security) and pgvector.
 
-- **Node.js 22.12 or newer.** The app's TanStack Start package requires it. Check it by opening a terminal and typing `node -v`. If you see "command not found" or an older version, install the current Node.js LTS from https://nodejs.org and open a new terminal.
-- **npm.** It comes with Node.js. Check it with `npm -v`.
+## What it does
 
-## Install and run
+| Feature | Where | How it works |
+| --- | --- | --- |
+| Sign up and log in | `/auth/signup`, `/login` | Supabase Auth in the browser. The server keeps the access token in an httpOnly cookie and checks it with Supabase on every guarded page. |
+| Search by meaning | `/search` | The query is embedded with gte-small (384 numbers) by a Supabase Edge Function. The `match_properties` SQL function ranks the sample listings by cosine similarity with pgvector. |
+| Private shortlist | Save on `/search`, list on `/saved` | Rows go into `saved_properties`. Row Level Security limits each signed-in investor to their own rows; the server never accepts a user id from the browser. |
+| More like this | Under each row on `/saved` | Reuses the same search helper with the saved listing's text. Each suggestion opens in place with its price, description and a Save button. |
+| Sponsor listings | `/dashboard/properties` | Sponsors create and see only their own `property_listings`, validated with Zod and protected by RLS. |
+| Investor dashboard | `/dashboard` (Overview, Portfolio, Deals, Profile) | A shared frame (header, sidebar, mobile menu) around pages that still show **mock data**. |
 
-Run these commands in a terminal, from the project folder (the one that contains `package.json`).
+The listings in search are made-up demo data (`data/sample-properties.json`), not real properties.
 
-1. Install the libraries the app needs. This can take a minute and creates a `node_modules` folder:
+## Try it on the live site
+
+1. Open the live app and choose **Create an account** on the login page, or log in.
+2. Open **Search** and try "quiet cabin near water with good rental upside".
+3. Click **Save** on a result. The button changes to "Saved — Remove".
+4. Open **Saved** in the menu. Only your own saves appear.
+5. Open a **More like this** suggestion and save it too.
+
+## How it is built
+
+```
+Browser (React, TanStack Router)
+  │  server functions / POST /api/properties/search
+  ▼
+TanStack Start server (Vercel)
+  │  reads the session cookie, creates a Supabase client with the user's token
+  ▼
+Supabase
+  ├─ Auth
+  ├─ Postgres + Row Level Security: property_listings, saved_properties, sample_listings
+  ├─ pgvector: sample_listings.embedding, match_properties(query_embedding, match_count)
+  └─ Edge Function "embed": gte-small embeddings, no outside API key
+```
+
+- **One search path.** Search, More like this and the seed script all embed through `src/lib/embeddings/generate.ts` and rank through `searchPropertiesByText` in `src/lib/property-search.ts`. There is one embedding column and one match function.
+- **Privacy lives in the database.** Every query runs as the signed-in user, so RLS decides which rows come back. Hiding a button is not what protects data. The service-role key is not used by the app.
+- **Secrets stay on the server.** Only `VITE_*` values reach the browser, and those are the public project URL and anon key.
+
+The reasoning behind these choices is in [`docs/architecture-decisions.md`](docs/architecture-decisions.md) and [`docs/handoff/sprint4-auth-listings-decisions.md`](docs/handoff/sprint4-auth-listings-decisions.md).
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| App | TanStack Start + React 19, TypeScript (strict) |
+| Styling | Tailwind CSS v4 |
+| Data | Supabase Postgres, Row Level Security, pgvector |
+| Embeddings | gte-small (384 dimensions) in a Supabase Edge Function |
+| Validation | Zod |
+| CI | GitHub Actions `quality` job: lint, typecheck, test, build on every pull request into `main` |
+| Hosting | Vercel Hobby, Production deploys from `main` |
+
+## Run it locally
+
+You need **Node.js 22.12 or newer** (22.18+ to run the seed script) and npm.
+
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the development server. It shows the app in your browser and reloads when you save a file:
+2. Copy `.env.example` to `.env.local` and fill in the values from your Supabase project (Project Settings → API). The variables are `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `SUPABASE_URL`. `.env.local` is gitignored; never commit real values. The full checklist is [`docs/setup/supabase-env-checklist.md`](docs/setup/supabase-env-checklist.md).
+
+3. Set up the database once, in the Supabase dashboard:
+   - Run the SQL files in `supabase/migrations/` in name order.
+   - Deploy `supabase/functions/embed/index.ts` as an Edge Function named `embed`.
+   - Seed the sample listings: `node --env-file=.env.local scripts/seed-property-embeddings.ts` writes one SQL file and prints its path. Run that file in the SQL Editor.
+
+4. Start the app and open http://localhost:3000:
 
    ```bash
    npm run dev
    ```
 
-3. Open http://localhost:3000 in your browser. You should see the starter home page with an "Open investor dashboard" button. Click it, or go straight to http://localhost:3000/dashboard.
-4. Press `Ctrl+C` in the terminal to stop the server.
+Without step 2 the public pages still load, but sign-in shows a message naming the missing variables.
 
-If `npm install` or `npm run dev` fails, check `node -v` first (see above), then delete the `node_modules` folder and run `npm install` again.
-
-## Other commands
+## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Builds the app for production. Use it to check that nothing is broken. |
-| `npm run typecheck` | Checks the TypeScript types without running the app. |
-| `npm run typecheck:errors` | Type-checks `src/fixtures/*.errors.ts`. Those files contain intentional type errors, so this command is supposed to report errors (see `docs/type-safety/expected-type-errors.md`). |
-| `npm run preview` | Serves the production build locally, also at http://localhost:3000. Run `npm run build` first, and stop the dev server first so the port is free. |
-| `npm run generate-routes` | Regenerates `src/routeTree.gen.ts` by hand. The dev server and build already do this. |
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` | Production build (also regenerates `src/routeTree.gen.ts`) |
+| `npm run preview` | Serves the production build locally |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` in strict mode |
+| `npm run test` | Node's built-in test runner over `src/**/*.test.ts` |
+| `npm run typecheck:errors` | Type-checks `src/fixtures/*.errors.ts`, which contain intentional errors (see `docs/type-safety/`) |
+| `npm run generate-routes` | Regenerates the route tree by hand |
 
-There is no test runner and no lint script in this project yet.
+## Project layout
 
-## What the main files are for
+```
+src/
+  routes/          file-based routes: /, /about, /login, /auth/signup, /search, /saved,
+                   /dashboard/*, and the POST /api/properties/search endpoint
+  components/      site header and footer, dashboard frame (AppShell, Sidebar, MobileNav,
+                   SessionBar), listings, search results, More like this
+  server/          server functions for sponsor listings and saved properties
+  lib/             auth session, Supabase clients, embeddings, property search, formatting
+  types/           shared domain types
+  mock/            dashboard mock data
+supabase/          migrations (tables, RLS, match_properties) and the embed Edge Function
+scripts/           seed script for sample listing embeddings
+data/              made-up sample listings
+docs/              requirements, decisions, handoffs and verification records
+.github/workflows/ pr-ci.yml, the quality check on pull requests
+```
 
-| File | Job |
-| --- | --- |
-| `package.json` | Lists the app's scripts (such as `dev`) and the libraries it depends on. |
-| `tsconfig.json` | Turns on strict TypeScript checking. |
-| `app.config.ts` | App-level settings (app name and dev port). `vite.config.ts` reads it. |
-| `vite.config.ts` | Configures the build tool (Vite) and the TanStack Start, React and Tailwind plugins. |
-| `src/routes/__root.tsx` | The root layout. It wraps every page. |
-| `src/routes/index.tsx` | The home page at `/`. |
-| `src/routes/dashboard.tsx` | The dashboard layout. It wraps every `/dashboard/*` page in `AppShell`. |
-| `src/routes/dashboard/` | The four dashboard pages: `index.tsx` (Overview), `portfolio.tsx`, `deals.tsx`, `profile.tsx`. |
-| `src/components/dashboard/` | The dashboard shell and widgets (`AppShell`, `Sidebar`, `MobileNav`, `Header`, `nav-config.ts`, and the page widgets). |
-| `src/mock/dashboard-data.ts` | All dashboard mock data. Exports are named `MOCK_*`, `Mock*` or `getMock*`. |
-| `src/styles/dashboard.css` | Shared dashboard responsive and accessibility rules, imported by `src/styles.css`. |
-| `src/routeTree.gen.ts` | Generated list of routes. Never edit it by hand. |
+## Documentation
 
-## How pages work
+The `docs/` folder is the delivery record for each sprint, including the misses and their corrections.
 
-Pages come from files in `src/routes/`. This is called file-based routing. A file named `src/routes/about.tsx` becomes the page at `/about`. When you add or rename a route file, the dev server regenerates `src/routeTree.gen.ts` for you.
+- Start with [`docs/handoff/sprint7-topic2-portfolio-handoff.md`](docs/handoff/sprint7-topic2-portfolio-handoff.md): the latest feature, how it was proven on Production, and what is still open.
+- Saved Properties delivery: [`docs/saved-properties/`](docs/saved-properties/), including the [Production verification](docs/saved-properties/production-verification.md).
+- Semantic search: [`docs/semantic-search-handoff.md`](docs/semantic-search-handoff.md) and [`docs/semantic-search-verification.md`](docs/semantic-search-verification.md).
+- Auth and sponsor listings: [`docs/handoff/sprint4-auth-listings-decisions.md`](docs/handoff/sprint4-auth-listings-decisions.md) and [`docs/data-model-and-rls-matrix.md`](docs/data-model-and-rls-matrix.md).
+- CI and review process: [`docs/ci/`](docs/ci/).
+- Dashboard shell: [`docs/sprint3-handoff.md`](docs/sprint3-handoff.md) and [`docs/architecture-decisions.md`](docs/architecture-decisions.md).
 
-## Planning docs
+## Known limits
 
-The plan for the dashboard lives in `docs/`:
+- The dashboard Overview, Portfolio, Deals and Profile pages show mock data.
+- Search runs over a small catalog of made-up listings.
+- The saved-list privacy rule was checked through the app with two accounts on Production. A direct database test with two users' tokens is planned but not yet run ([`docs/saved-properties/verification-checklist.md`](docs/saved-properties/verification-checklist.md), section 2).
+- There are no automated tests against Supabase; the tests cover formatting, listing validation and the saved-properties server logic.
 
-- `docs/investor-dashboard-brief.md`: what the dashboard must do and what is out of scope.
-- `docs/dashboard-ia.md`: the pages, URLs and navigation labels.
-- `docs/component-plan.md`: the components and what each one is responsible for.
-- `docs/verification-checklist.md`: what was tested against the brief, with evidence.
-- `docs/sprint3-handoff.md`: the Sprint 3 handoff (what shipped, how to demo it, known limits, next steps).
-- `docs/architecture-decisions.md`: why the shell is shaped the way it is, and what to build on next.
+## How this was built
 
-## What is not built yet
-
-Sign-in and access control, live Supabase/PostgreSQL data, pgvector search, and GitHub Actions CI are all **not built**. The dashboard shows mock data only. See the handoff for the next-sprint plan.
+Ethan Jeppson built PREIshare as a semester project, starting from a fork of [EdTechForLearning/PREIShare-org-repo](https://github.com/EdTechForLearning/PREIShare-org-repo). Much of the code and documentation was drafted with AI coding agents. Every change went through a pull request that Ethan directed, reviewed and merged after the `quality` check passed, and features were counted as done only once checked on the Production URL.

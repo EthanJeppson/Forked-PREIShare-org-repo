@@ -80,7 +80,7 @@ Top-level names **not found** (do not invent them): `apps/`, `packages/`, `backe
 | `docs/onboarding/` | Docs-only; this is where setup-log, orientation notes, and this map live | Misleading docs |
 | `docs/onboarding/setup-log.md` | Already verified clone/remotes evidence; docs-only | Wrong URLs or invented command output |
 | `docs/onboarding/team-orientation-notes.md` | Mission and first-PR notes; no runtime impact | Wrong product story |
-| `docs/requirements-brief.md` | Requirements text, not app code | Scope drift if rewritten carelessly |
+| `docs/requirements-brief.md` | Requirements text, not app code (removed 2026-12-02: it was a Hockey Ops brief from another project; still in git history) | Scope drift if rewritten carelessly |
 | `README.md` | Getting-started text for the starter | Broken run instructions |
 
 ### Do not edit yet (wait until you have tests, review, and a real task)

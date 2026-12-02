@@ -16,12 +16,14 @@ market data into a picture someone can use to decide what to do next with a
 building, neighborhood, or deal.
 
 This checkout is a **single npm package** at the repo root (`preishare-org-repo`),
-not an `apps/` + `packages/` monorepo. The running UI is a TanStack Start + React
-starter (`src/routes/` currently has `/` and `/about`).
+not an `apps/` + `packages/` monorepo. It is a TanStack Start + React app with
+Supabase auth, sponsor listings, semantic search and a saved-properties
+shortlist. `README.md` is the current overview; this file was refreshed on
+2026-12-02 to match the tree.
 
 **Standing rules:** `.cursor/rules/preishare.mdc` (always-on for Cursor-style
 agents). Root `.cursorrules` also exists; if they disagree, follow the repo-map
-and `preishare.mdc` (for example `lib/supabase.ts` is **not** in this tree).
+and `preishare.mdc`.
 
 ## Onboarding docs
 
@@ -32,8 +34,8 @@ Start here:
 - `docs/onboarding/setup-log.md` — fork, remotes, Git identity (when present)
 
 Human onboarding lives under `docs/onboarding/`. Do not invent `apps/`,
-`packages/`, `backend/`, `supabase/`, or `.github/` — those paths were **not
-found** in the mapped clone.
+`packages/` or `backend/`. `supabase/` and `.github/` exist now (they were not
+in the clone the onboarding map describes).
 
 ## Stack (do not substitute)
 
@@ -43,17 +45,19 @@ found** in the mapped clone.
 | App | TanStack Start + React |
 | Styling | Tailwind CSS v4 |
 | Package manager | npm |
-| Intended data platform | Supabase, PostgreSQL, pgvector (**not wired in this clone**) |
+| Data platform | Supabase, PostgreSQL with RLS, pgvector (one Supabase project) |
 | Collaboration | Fork + pull request; do not push to the team repo directly |
 
 Team repo of record: https://github.com/EdTechForLearning/PREIShare-org-repo
 
 ## Layout that exists
 
-- `src/routes/` — file routes (`__root.tsx`, `index.tsx`, `about.tsx`)
+- `src/routes/` — file routes: `/`, `/about`, `/login`, `/auth/signup`, `/search`, `/saved`, `/dashboard/*`, and `api/properties/search.ts`
 - `src/router.tsx` — router factory; `src/routeTree.gen.ts` is generated (do not edit)
-- `src/components/` — Header, Footer, ThemeToggle
-- `src/lib/user.ts` — placeholder (`getUser()` returns `null`)
+- `src/components/` — site Header/Footer/ThemeToggle; `dashboard/` (AppShell, Sidebar, MobileNav, SessionBar, widgets); `layout/navConfig.ts`; `listings/`, `search/`, `saved/`
+- `src/server/` — server functions (`listings.ts`, `saved-properties.ts`)
+- `src/lib/` — `auth/session.ts`, `supabase.client.ts`, `supabase.server.ts`, `embeddings/`, `property-search.ts`
+- `supabase/` — migrations and the `embed` Edge Function; `.github/workflows/pr-ci.yml` — the `quality` check
 - `src/styles.css` — Tailwind tokens
 - `vite.config.ts`, `tsconfig.json`, `tsr.config.json`, `package.json`
 
@@ -63,10 +67,14 @@ Team repo of record: https://github.com/EdTechForLearning/PREIShare-org-repo
 npm run dev              # Vite on port 3000
 npm run build
 npm run preview
+npm run lint
+npm run typecheck
+npm run test             # node --test over src/**/*.test.ts
+npm run typecheck:errors # expected to report errors (src/fixtures/*.errors.ts)
 npm run generate-routes
 ```
 
-There is no `test`, `lint`, or `format` script in this manifest. Do not invent one.
+There is no `format` script. Do not invent one.
 
 ## Agent workflow
 

@@ -8,5 +8,5 @@
 - Before Start/Router/Devtools edits: `npx @tanstack/intent@latest list` then `load` matching skills. Do not edit `src/routeTree.gen.ts` by hand.
 - Always use TypeScript with strict mode.
 - Follow existing component patterns in `src/components`.
-- Use the Supabase client from `lib/supabase.ts`.
+- Use `createServerSupabaseClient` (`src/lib/supabase.server.ts`) on the server and `createBrowserSupabaseClient` (`src/lib/supabase.client.ts`) in the browser.
 - Write tests for new features.
