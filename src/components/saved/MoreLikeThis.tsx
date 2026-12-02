@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { createServerFn, useServerFn } from '@tanstack/react-start'
 import { getSession } from '../../lib/auth/session'
+import { formatCurrency } from '../../lib/format'
 import { searchPropertiesByText } from '../../lib/property-search'
 import type { PropertyMatch } from '../../lib/property-search'
 import { createServerSupabaseClient } from '../../lib/supabase.server'
 import type { SavedProperty } from '../../types/saved-property'
+import { SavePropertyButton } from '../listings/SavePropertyButton'
 
 // More like this: listings similar to one saved property.
 //
@@ -58,6 +60,8 @@ const findSimilarListings = createServerFn({ method: 'POST' })
 export type MoreLikeThisProps = {
   /** One row from the investor's shortlist; its property_id is the listing to compare against. */
   saved: SavedProperty
+  /** sample_listings ids already on the investor's shortlist, so each Save button starts with the right label. */
+  savedPropertyIds: ReadonlySet<string>
 }
 
 type State =
@@ -65,7 +69,7 @@ type State =
   | { status: 'error'; signIn: boolean }
   | { status: 'ready'; items: Array<PropertyMatch> }
 
-export function MoreLikeThis({ saved }: MoreLikeThisProps) {
+export function MoreLikeThis({ saved, savedPropertyIds }: MoreLikeThisProps) {
   const findSimilar = useServerFn(findSimilarListings)
   const propertyId = saved.property_id
   // Same "{title}\n\n{description}" shape the listings were embedded from.
@@ -124,10 +128,30 @@ export function MoreLikeThis({ saved }: MoreLikeThisProps) {
         <ul className="m-0 grid list-none gap-1 p-0">
           {state.items.map((item) => (
             <li key={item.id} className="text-sm text-[var(--sea-ink)]">
-              <span className="font-semibold">{item.title}</span>
-              {item.city ? (
-                <span className="text-[var(--sea-ink-soft)]"> · {item.city}</span>
-              ) : null}
+              {/* Opens in place with the full listing and the same Save button as /search. */}
+              <details className="rounded-lg border border-[var(--line)] px-3">
+                <summary className="flex min-h-11 cursor-pointer items-center">
+                  <span>
+                    <span className="font-semibold">{item.title}</span>
+                    {item.city ? (
+                      <span className="text-[var(--sea-ink-soft)]"> · {item.city}</span>
+                    ) : null}
+                  </span>
+                </summary>
+                <div className="grid gap-2 pb-3">
+                  {item.asking_price === null ? null : (
+                    <p className="m-0 text-[var(--sea-ink-soft)]">
+                      {formatCurrency(item.asking_price)}
+                    </p>
+                  )}
+                  <p className="m-0 leading-6">{item.description}</p>
+                  {/* Only this listing's id. The server decides who the investor is. */}
+                  <SavePropertyButton
+                    propertyId={item.id}
+                    initiallySaved={savedPropertyIds.has(item.id)}
+                  />
+                </div>
+              </details>
             </li>
           ))}
         </ul>
