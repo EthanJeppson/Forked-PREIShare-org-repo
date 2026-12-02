@@ -136,3 +136,17 @@ Added 2026-12-02. The sections above are unchanged.
   - At mobile width, the titles are easy to tap and the open row fits without sideways scrolling.
 - Exact check time and screenshots: not recorded.
 - The direct database privacy test in `docs/saved-properties/verification-checklist.md` (section 2) is still not run.
+
+## Follow-up check: PREIshare branding (pull request #125)
+
+Added 2026-12-02. The sections above are unchanged. This change is site-wide, not only Saved Properties. It is recorded here because this file is the running Production record.
+
+- Change: pull request #125 (`feature/preishare-branding`), merged into `main` at 2026-12-02 16:39 UTC as merge commit `9fbc1b7`, after the `quality` check passed. Reviewed and merged by Ethan Jeppson. It replaced the TanStack starter title, header, home, About page and footer with PREIshare content. In the dashboard header it removed the "Investor (demo)" placeholder and relabelled the badge "Demo data".
+- URL used: https://forked-prei-share-org-repo-coral.vercel.app/ (the same stable Production URL, not a Preview URL or localhost)
+- Result: PASS on all four post-merge checks.
+  - The tab title reads "PREIshare". The header shows PREIshare with Home, Search, Dashboard and About, and has no links to TanStack. (agent-run, built-in browser, signed out, 2026-12-02 16:47 UTC)
+  - The home page shows "Find properties by what you mean." and `/about` shows "Property data an investor can act on.". The footer reads "© 2026 PREIshare. Listings and dashboard figures are demo data." There was no "Your name here" and no console errors. (agent-run, same time)
+  - At 375px width the home page fits exactly (scroll width 375 px), with no sideways scroll. (agent-run, same time)
+  - Signed in, the dashboard header shows "Demo data" and no "Investor (demo)". (director-reported, 2026-12-02; exact time not recorded)
+- Screenshots: not recorded.
+- The direct database privacy test in `docs/saved-properties/verification-checklist.md` (section 2) is still not run.
