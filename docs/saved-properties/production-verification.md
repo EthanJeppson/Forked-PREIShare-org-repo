@@ -121,3 +121,18 @@ Added 2026-12-01. The sections above are unchanged and still describe the first 
   - At mobile width, the Menu button opens the panel with Search and Saved.
 - Exact check time and screenshots: not recorded.
 - This closes the four UI gaps listed under "Out of scope" above. The direct database privacy test in `docs/saved-properties/verification-checklist.md` (section 2) is still not run.
+
+## Follow-up check: More like this opens in place (pull request #123)
+
+Added 2026-12-02. The sections above are unchanged.
+
+- Change: pull request #123 (`feature/more-like-this-expand`), merged into `main` at 2026-12-02 00:26 UTC as merge commit `6b724c7`, after the `quality` check passed. Reviewed and merged by Ethan Jeppson. Each More like this listing on `/saved` now opens in place with its asking price, description and the existing Save button.
+- URL used: https://forked-prei-share-org-repo-coral.vercel.app/ (the same stable Production URL, not a Preview URL or localhost)
+- Home status code: 200 (agent-run `curl`, about 00:29 UTC)
+- Result: PASS (director-reported). All four post-merge checks in the pull request passed:
+  - As investor A on `/saved`, clicking a More like this title shows the price, the description and Save.
+  - Clicking Save changes it to "Saved — Remove". After a reload, the listing is its own row on `/saved`.
+  - A similar listing that is already saved opens showing "Saved — Remove".
+  - At mobile width, the titles are easy to tap and the open row fits without sideways scrolling.
+- Exact check time and screenshots: not recorded.
+- The direct database privacy test in `docs/saved-properties/verification-checklist.md` (section 2) is still not run.
