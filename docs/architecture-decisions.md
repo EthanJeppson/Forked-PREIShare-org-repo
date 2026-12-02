@@ -41,6 +41,7 @@ Related: [`sprint3-handoff.md`](sprint3-handoff.md) (what shipped and how to dem
 - It owns the "mobile menu is open" state and passes it down. `Sidebar`, `Header` and `MobileNav` are presentational.
 - It picks the page title for the current URL from `navConfig` and passes it to `Header`, which renders it as the page's `h1`. Pages do not render their own `h1`.
 - It holds no session and no data. The "Investor (demo)" label in `Header` is a placeholder.
+  - Update (2026-12-02): the placeholder label was removed. `SessionBar` already shows the signed-in user on every framed page. The header badge now reads "Demo data", because `/search` and `/saved` use made-up demo listings rather than mock dashboard figures.
 
 **Consequences.**
 
@@ -81,7 +82,7 @@ Related: [`sprint3-handoff.md`](sprint3-handoff.md) (what shipped and how to dem
 - Deals reuses the Sprint 2 `InvestorListing` type and `src/fixtures/sample-investor-listings.ts`. `getMockDeals()` filters to `active` and `under_contract`.
 - Portfolio holdings and the profile have no real type yet, so `MockHolding` and `MockProfile` are mock-only shapes.
 - Numbers that appear twice are derived, not typed twice (for example Overview "Open deals" is `getMockDeals().length`).
-- Every dashboard page carries a visible "Mock data" label (header badge, plus a note on the table and deals list).
+- Every dashboard page carries a visible "Mock data" label (header badge, plus a note on the table and deals list). (Update 2026-12-02: the header badge now reads "Demo data"; see D2. The table and deals-list notes are unchanged.)
 - Currency and label formatting live in `src/lib/format.ts`, so widgets receive plain values.
 
 **Consequences.**
