@@ -41,6 +41,8 @@ These come from reading the files. Say them plainly if they come up.
 - **The Saved link is in the dashboard menu.** Opening it leaves the dashboard frame and shows the Saved page on its own.
 
 > **Update (branch `feature/saved-ui-gaps`, not yet on Production):** the two gaps above are being closed. `/saved` gets the same Save / "Saved — Remove" button on each row, `/saved` and `/search` open inside the dashboard frame with **Sign out** at the top, and the menu gains a **Search** link. The page title moves into the dashboard header ("Saved properties"). The script above stays as it was rehearsed; follow the new clicks only after the change is checked on the Production URL.
+>
+> **Update (2026-12-01):** merged as pull request #121 and checked on the Production URL (director-reported PASS, recorded in `production-verification.md`). Remove now works from `/saved`, and Sign out is at the top of `/saved` and `/search`.
 
 ## Click map
 
