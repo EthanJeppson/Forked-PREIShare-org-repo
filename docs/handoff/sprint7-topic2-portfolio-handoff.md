@@ -17,6 +17,8 @@ Who this is for: the **PREIshare sponsor** (plain language, first three sections
 
 What we actually saw: on the live site on 2026-12-01, test investor A saved a property, and when test investor B signed in and opened Saved, B could not see A's listings. The same thing happened in the earlier rehearsal on a local copy. What we do **not** claim: nobody has yet tested the lock by asking the database directly, without the website. That test is still listed as not run.
 
+Update (2026-12-02): that direct database test has now run. Acting as investor B in the Supabase SQL Editor, the database returned, changed and deleted none of investor A's saved rows, and it rejected a row claiming A's account: PASS on all 7 checks (director-reported). See `docs/saved-properties/production-verification.md`, "Follow-up check: direct database privacy test". The sentence above, about someone who skips the website, is now tested at the database.
+
 ## What changed since the topic 1 handoff
 
 The topic 1 note, [sprint7-topic1-saved-properties-handoff.md](sprint7-topic1-saved-properties-handoff.md), said the shortlist was "not on `main` and not on the public site". **That warning is outdated.** Topic 1's shortlist is done and live: it was merged into `main` and checked on the same Production URL.
@@ -60,6 +62,7 @@ I did not treat a preview link, my own computer, or a "not found" page as the li
 - Ask the sponsor which one extra detail they want on the saved list next, for example a note per property or the date it was saved.
 - Fix the small usability gaps on this same repo and the same Hobby project, as one small pull request: a Remove button on the Saved page, sign-out outside the dashboard, and a Search link in the menu.
 - Run the direct database test of the privacy lock with two test accounts, which is still marked not run in `docs/saved-properties/verification-checklist.md`.
+  - Update (2026-12-02): done, PASS on all 7 checks. See the update under "Privacy a sponsor can repeat".
 - Practise the one-sentence privacy explanation above for interviews.
 
 ## What we did not do

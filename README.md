@@ -133,7 +133,7 @@ The `docs/` folder is the delivery record for each sprint, including the misses 
 
 - The dashboard Overview, Portfolio, Deals and Profile pages show mock data.
 - Search runs over a small catalog of made-up listings.
-- The saved-list privacy rule was checked through the app with two accounts on Production. A direct database test with two users' tokens is planned but not yet run ([`docs/saved-properties/verification-checklist.md`](docs/saved-properties/verification-checklist.md), section 2).
+- The saved-list privacy rule was checked through the app with two accounts on Production, and directly in the database with [`docs/saved-properties/privacy-test.sql`](docs/saved-properties/privacy-test.sql), which passed all 7 checks. That script is run by hand in the Supabase SQL Editor, not in CI.
 - There are no automated tests against Supabase; the tests cover formatting, listing validation and the saved-properties server logic.
 
 ## How this was built

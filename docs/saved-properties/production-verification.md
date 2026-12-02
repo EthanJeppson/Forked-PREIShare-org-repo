@@ -150,3 +150,27 @@ Added 2026-12-02. The sections above are unchanged. This change is site-wide, no
   - Signed in, the dashboard header shows "Demo data" and no "Investor (demo)". (director-reported, 2026-12-02; exact time not recorded)
 - Screenshots: not recorded.
 - The direct database privacy test in `docs/saved-properties/verification-checklist.md` (section 2) is still not run.
+
+## Follow-up check: direct database privacy test
+
+Added 2026-12-02. The sections above are unchanged. Where they say the direct database privacy test is still not run, this section is the result.
+
+- What it tests: section 2 of `docs/saved-properties/verification-checklist.md`, at the database instead of through the app. Can investor B read, change, delete or forge investor A's `saved_properties` rows by going straight to Supabase?
+- Script: `docs/saved-properties/privacy-test.sql`. It switches to the `authenticated` role and sets the user id the way a signed-in token does, so the real Row Level Security policies decide each result. It uses no access token, anon key or service role key. Every update, delete and insert attempt is rolled back straight away.
+- Dry run first (agent-run, 2026-12-02): on a local throwaway Postgres (PGlite) with the real `saved_properties` migration and a stand-in `auth` schema, all 7 checks passed. With an allow-everything policy added on purpose, checks 2–6 failed as they should and A's rows were still unchanged.
+- Where it ran: the existing PREIshare Supabase project, Dashboard SQL Editor (director-run). The two test investors' emails were typed into the editor only, not into the repo or chat.
+- Accounts: test investor A and test investor B (the same two labels as above).
+- Result: PASS on all 7 checks (director-reported from a screenshot of the result table, 2026-12-02; exact run time not recorded):
+
+| Step | Check | Expected | Actual |
+| --- | --- | --- | --- |
+| 1 | A reads own saved rows (control) | 1 or more (now 3) | 3 |
+| 2 | B reads A's saved rows | 0 | 0 |
+| 3 | B updates A's saved rows | 0 | 0 |
+| 4 | B deletes A's saved rows | 0 | 0 |
+| 5 | B inserts a row with A's user_id | rejected: new row violates row-level security policy | rejected: new row violates row-level security policy for table "saved_properties" (the end is cut off in the screenshot) |
+| 6 | Signed-out (anon) reads the table | denied: permission denied for table saved_properties | denied: permission denied for table saved_properties |
+| 7 | A's saved row count after the test | 3 | 3 |
+
+- Limit: this checks the database policies, not the deployed server functions. The app side of the same question is the "Investor B privacy check" above. Nothing in CI runs this script.
+- Secret values pasted: no.
