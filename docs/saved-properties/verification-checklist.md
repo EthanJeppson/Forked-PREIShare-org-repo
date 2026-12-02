@@ -33,6 +33,8 @@ npm run test
 Hiding a Save or Remove button in the browser is **not** the protection: anyone can call the server or Supabase directly. Row Level Security is the lock. `savedRowBelongsToUser` and the server's `user_id` filters must agree with it, but they don't replace it.
 
 - Live two-account test (two real investor sign-ins against the PREIshare project): **NOT RUN**.
+  - Update (2026-12-01): investor B signed in on the Production URL and did not see A's saved listings (director-reported). See `production-verification.md`, "Investor B privacy check". That covers step 2 through the app only.
+  - Update (2026-12-02): the direct database test now exists as `privacy-test.sql` in this folder and was run on the PREIshare project in the Supabase SQL Editor: PASS on all 7 checks (director-reported). Acting as B, the database returned, changed and deleted none of A's rows, and rejected a row claiming A's `user_id`. That covers steps 2–4 at the database. See `production-verification.md`, "Follow-up check: direct database privacy test".
 
 ## 3. /saved sign-in gate
 
