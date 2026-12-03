@@ -4,10 +4,12 @@ import {
   formatPropertyType,
 } from '../../lib/format'
 import type { PropertyListing } from '../../lib/supabase/types'
+import { SavePropertyButton } from './SavePropertyButton'
 
 export type ListingCardProps = {
   listing: Pick<
     PropertyListing,
+    | 'id'
     | 'title'
     | 'summary'
     | 'property_type'
@@ -55,6 +57,7 @@ export function ListingCard({ listing }: ListingCardProps) {
           ? 'Asking price not set'
           : formatCurrency(listing.asking_price)}
       </p>
+      <SavePropertyButton propertyId={listing.id} initiallySaved={false} />
     </article>
   )
 }
